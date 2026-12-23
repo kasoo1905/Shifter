@@ -34,6 +34,11 @@ button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--
 header{position:static;background:none;flex-direction:column;justify-content:center;gap:4px;height:auto;margin:0 15px;padding:20px 0 8px;border-top:1px solid var(--line)}
 header[hidden]{display:none}main{padding-top:calc(12px + env(safe-area-inset-top))}
 .row.a{background:#1d2a39}.row.t{background:#3a3212}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;white-space:normal;font-weight:700}
+.dt{background:#4ea8de;color:#0d0f12;border-radius:999px;padding:5px 14px;font-size:19px;font-variant-numeric:tabular-nums}
+.dn{border:1.5px solid #4ea8de;color:#9fd4f5;border-radius:999px;padding:3.5px 13px;font-size:17px}
+.sot{background:#f0b400;color:#000;border-radius:999px;padding:5px 12px;font-size:15px}
+.row.t .dt{background:#f0b400}.row.t .dn{border-color:#f0b400;color:#ffd666}
 </style></head><body><main id="v">Loading…</main><header hidden><span id="acc"></span></header><nav id="nav"></nav>
 <script type="module">
 /* ===== Firebase ayarlarını buraya yapıştır ===== */
@@ -109,7 +114,7 @@ const views=[
   for(let i=0;i<(search?14:400);i++){const d=add(from,i);
     if(d.slice(0,7)!==last){last=d.slice(0,7);h+=`<div class="month">${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}</div>`}
     const who=[0,1].flatMap(s=>st.data.people.filter(p=>p.name!==st.data.boss&&p.name!==st.data.director&&shift(p,d)===s).map(p=>`   <b>${esc(p.name)}</b>      ${sn(s)}`));
-    h+=`<div class="row ${num(d)%2?'a':''} ${d===today()?'t':''}"><b>${fmt(d)}   ${day(d)}${d===today()?'   (sot)':''}</b>\n${who.join('\n')||'   —'}</div>`} return h },
+    h+=`<div class="row ${num(d)%2?'a':''} ${d===today()?'t':''}"><div class="dh"><span class="dt">${fmt(d)}</span><span class="dn">${day(d)}</span>${d===today()?'<span class="sot">sot</span>':''}</div>${who.join('\n')||'   —'}</div>`} return h },
 ()=>{ const me=P(st.data.me); if(!me)return 'First select yourself in People ("This is me").';
   const others=st.data.people.filter(p=>![st.data.me,st.data.boss,st.data.director].includes(p.name));
   let h=pick('ts','Start: ',T.s)+pick('te','End: ',T.e);
