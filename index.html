@@ -33,7 +33,8 @@ button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--
 .p,input,textarea,button,.pick{border-radius:14px}.s{border-radius:18px}
 header{position:static;background:none;flex-direction:column;justify-content:center;gap:4px;height:auto;margin:0 15px;padding:20px 0 8px;border-top:1px solid var(--line)}
 header[hidden]{display:none}main{padding-top:calc(12px + env(safe-area-inset-top))}
-</style></head><body><main id="v">Loading…</main><header hidden><h2>Shifter</h2><span id="acc"></span></header><nav id="nav"></nav>
+.row.a{background:#1d2a39}.row.t{background:#3a3212}
+</style></head><body><main id="v">Loading…</main><header hidden><span id="acc"></span></header><nav id="nav"></nav>
 <script type="module">
 /* ===== Firebase ayarlarını buraya yapıştır ===== */
 const config = {
@@ -108,7 +109,7 @@ const views=[
   for(let i=0;i<(search?14:400);i++){const d=add(from,i);
     if(d.slice(0,7)!==last){last=d.slice(0,7);h+=`<div class="month">${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}</div>`}
     const who=[0,1].flatMap(s=>st.data.people.filter(p=>p.name!==st.data.boss&&p.name!==st.data.director&&shift(p,d)===s).map(p=>`   <b>${esc(p.name)}</b>      ${sn(s)}`));
-    h+=`<div class="row ${d===today()?'t':''}"><b>${fmt(d)}   ${day(d)}${d===today()?'   (sot)':''}</b>\n${who.join('\n')||'   —'}</div>`} return h },
+    h+=`<div class="row ${num(d)%2?'a':''} ${d===today()?'t':''}"><b>${fmt(d)}   ${day(d)}${d===today()?'   (sot)':''}</b>\n${who.join('\n')||'   —'}</div>`} return h },
 ()=>{ const me=P(st.data.me); if(!me)return 'First select yourself in People ("This is me").';
   const others=st.data.people.filter(p=>![st.data.me,st.data.boss,st.data.director].includes(p.name));
   let h=pick('ts','Start: ',T.s)+pick('te','End: ',T.e);
