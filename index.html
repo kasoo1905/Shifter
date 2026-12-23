@@ -40,6 +40,7 @@ header[hidden]{display:none}main{padding-top:calc(12px + env(safe-area-inset-top
 .sot{background:#f0b400;color:#000;border-radius:999px;padding:5px 12px;font-size:15px}
 .row.t .dt{background:#f0b400}.row.t .dn{border-color:#f0b400;color:#ffd666}
 .s[data-a="send"]{display:block;width:100%;margin:8px 0;padding:14px}
+.s[data-a="viber"]{display:block;width:100%;margin:8px 0;padding:14px}
 </style></head><body><main id="v">Loading…</main><header hidden><span id="acc"></span></header><nav id="nav"></nav>
 <script type="module">
 /* ===== Firebase ayarlarını buraya yapıştır ===== */
@@ -61,8 +62,8 @@ const db=S.initializeFirestore(app,{localCache:S.persistentLocalCache()});
 
 const DEF={rem:"Selam Alejkum {EMRI}, të ta përkujtoj se nesër {DATA} je {NDRIMI}, shifmi",
 msg:"Selam Alejkum, të të informoj se prej {FILLIMI} deri {MBARIMI} jam ne tur, për mu kan me shku:\n{DATA} {NDRIMI} do te jet {EMRI}",
-mk_msg:"Zdravo, da te izvestam deka od {FILLIMI} do {MBARIMI} ke bidam na tura, mesto mene ke bidat:\n{DATA} {NDRIMI} ke bide {EMRI}"};
-DEF.dir_msg=DEF.mk_msg;
+mk_msg:"Zdravo {SUPERVISOR}, da te izvestam deka od {FILLIMI} do {MBARIMI} ke bidam na tura, mesto mene ke bidat:\n{DATA} {NDRIMI} ke bide {EMRI}"};
+DEF.dir_msg=DEF.mk_msg.replace('{SUPERVISOR}','{DIRECTOR}');
 const DAYS=["E diel","E hënë","E martë","E mërkurë","E enjte","E premte","E shtunë"], HOUR=14;
 const empty=()=>({data:{me:'',boss:'',director:'',people:[],tours:[]},templates:{},sent:[]});
 let st=empty(), ref, unsub, ready=false, tab=0, edit=null, T={s:'',e:'',subs:{}};
@@ -83,7 +84,8 @@ function msgName(n,mk){ const k=n.trim().toLowerCase(), m=mk?{taip:'Taip',alush:
   return m[k]||(mk||n.includes("'")?n.trim():n.trim()+"'i") }
 function list(key){ const mk=key!=='msg', me=P(st.data.me), raw=tpl(key).split(/\r?\n/), head=raw.shift();
   const line=(raw.join('\n')||'{DATA} {NDRIMI}: {EMRI}').replace(/\{EMRI\}['’]i/g,'{EMRI}');
-  return [fill(head,{FILLIMI:fmt(T.s),MBARIMI:fmt(T.e)}), ...Object.keys(T.subs).sort().filter(d=>d>=T.s&&d<=T.e&&shift(me,d)!==null&&T.subs[d])
+  const who=key==='mk_msg'?st.data.boss:key==='dir_msg'?st.data.director:'';
+  return [fill(who?head.replace(/^Zdravo\s*,/,'Zdravo '+who+','):head,{FILLIMI:fmt(T.s),MBARIMI:fmt(T.e),SUPERVISOR:st.data.boss,DIRECTOR:st.data.director}), ...Object.keys(T.subs).sort().filter(d=>d>=T.s&&d<=T.e&&shift(me,d)!==null&&T.subs[d])
     .map(d=>fill(line,{DATA_FULL:fmt(d),DATA:fmt(d).slice(0,5),NDRIMI:sn(shift(me,d),mk),EMRI:msgName(T.subs[d],mk)}))].join('\n') }
 const rems=()=>{const me=P(st.data.me); return st.data.tours.flatMap(t=>Object.entries(t.subs))
   .map(([d,n])=>({d,p:P(n),s:shift(me,d)})).filter(r=>r.p&&r.s!==null&&r.d>today()).sort((a,b)=>a.d.localeCompare(b.d))};
@@ -123,7 +125,7 @@ const views=[
       h+=`<div>${fmt(d)} ${day(d)} – ${sn(shift(me,d))}<select data-day="${d}"><option value="">—</option>${others.map(p=>`<option ${T.subs[d]===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
     h+=btn('savetour','Save tour','','')+`<h3>List for colleagues</h3><div class="m">${esc(list('msg'))}</div>`+others.map(p=>btn('send','Send to '+esc(p.name),'msg|'+p.name)).join('');
     for(const [k,n,l] of [['mk_msg',st.data.boss,'Supervisor'],['dir_msg',st.data.director,'Director']]) if(P(n))
-      h+=`<h3>${l} message</h3><div class="m">${esc(list(k))}</div>`+btn('send','Send to '+esc(n),k+'|'+n) }
+      h+=`<h3>${l} message</h3><div class="m">${esc(list(k))}</div>`+btn('viber','Send to '+esc(n),k+'|'+n) }
   h+='<h3>Saved tours</h3>'+st.data.tours.map((t,i)=>`<div class="d">${fmt(t.start)} – ${fmt(t.end)} ${btn('open','Open',i)}${btn('deltour','Delete',i)}</div>`).join('');
   return h+'<h3>Reminders (14:00, day before)</h3>'+rems().map((r,i)=>`<div class="d">${fmt(add(r.d,-1))} → ${esc(r.p.name)}, ${sn(r.s)} ${btn('remind','Send',i)}</div>`).join('')+btn('ics','Add reminders to phone calendar','','') },
 ()=>{ const p=edit===null?{}:st.data.people[edit], is=k=>p.name&&st.data[k]===p.name?'checked':'';
@@ -132,8 +134,8 @@ const views=[
   pick('cs','Cycle start: ',p.cycleStart)+`<div>On that day:</div><label class="r"><input type="radio" name="sh" value="0" ${p.startShift===1?'':'checked'}>Ndrimi I</label><label class="r"><input type="radio" name="sh" value="1" ${p.startShift===1?'checked':''}>Ndrimi III</label>
   <label class="c"><input type="checkbox" id="me" ${is('me')}>This is me</label> <label class="c"><input type="checkbox" id="boss" ${is('boss')}>Supervisor</label> <label class="c"><input type="checkbox" id="director" ${is('director')}>Director</label>`+
   btn('saveperson','Save','','')+st.data.people.map((q,i)=>`<div class="p">${esc(q.name)}\n${esc(q.phone)}${q.cycleStart?`\nCycle: ${fmt(q.cycleStart)} ${sn(q.startShift)}`:''}\n${btn('up','▲',i)}${btn('down','▼',i)}${btn('edit','Edit',i)}${btn('del','Delete',i)}</div>`).join('') },
-()=>'<p class="m">Tags: {EMRI} {DATA} {DATA_FULL} {NDRIMI} {FILLIMI} {MBARIMI}</p>'+[['rem','Reminder'],['msg','Colleagues list'],['mk_msg','Supervisor'],['dir_msg','Director']]
-  .map(([k,l])=>`<h3>${l}</h3><textarea rows="4" id="${k}">${esc(tpl(k))}</textarea>`).join('')+btn('savetpl','Save','','')+btn('reset','Reset to default','','')+btn('import','Import from old Shifter account','','')
+()=>'<p class="m">Tags: {EMRI} {DATA} {DATA_FULL} {NDRIMI} {FILLIMI} {MBARIMI} {SUPERVISOR} {DIRECTOR}</p>'+[['rem','Reminder'],['msg','Colleagues list'],['mk_msg','Supervisor'],['dir_msg','Director']]
+  .map(([k,l])=>`<h3>${l}</h3><textarea rows="4" id="${k}">${esc(tpl(k))}</textarea>`).join('')+'<p class="m">Changes are saved automatically.</p>'
 ];
 function render(){ if(!auth.currentUser)return;
   $('v').innerHTML=views[tab]();
@@ -163,6 +165,10 @@ const act={
    st.data.tours=st.data.tours.filter(t=>t.start!==T.s||t.end!==T.e).concat({start:T.s,end:T.e,subs});save()},
  open:i=>{const t=st.data.tours[i];T={s:t.start,e:t.end,subs:{...t.subs}};render();scrollTo(0,0)},
  deltour:i=>{if(confirm('Delete tour?')){st.data.tours.splice(i,1);save()}},
+ viber:v=>{const [k,n]=v.split('|'),text=list(k),ph=P(n).phone;
+   let d=ph.replace(/\D/g,''); if(!ph.trim().startsWith('+')){if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='389'+d.slice(1)}
+   navigator.clipboard?.writeText(text).catch(()=>{});
+   location.href=`viber://chat?number=%2B${d}&draft=${encodeURIComponent(text)}`},
  send:v=>{const [k,n]=v.split('|');wa(P(n).phone,list(k))},
  remind:i=>{const r=rems()[i];if(confirm(remMsg(r)))wa(r.p.phone,remMsg(r))},
  ics:calendar,
@@ -175,6 +181,7 @@ document.addEventListener('click',e=>{if(e.target.type==='date')try{e.target.sho
   const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.i)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='cs')t.previousElementSibling.textContent='Cycle start: '+(t.value?fmt(t.value):'select');
+  if(t.id in DEF){ if(!ready)return alert('Still loading your data. Try again in a moment.'); st.templates[t.id]=t.value; S.setDoc(ref,st).catch(e=>alert('Not saved: '+e.message)) }
   if(t.id==='q'){search=t.value;render()}
   if(t.id==='ts'){T.s=t.value;render()} if(t.id==='te'){T.e=t.value;render()}
   if(t.dataset.day){T.subs[t.dataset.day]=t.value;render()}});
