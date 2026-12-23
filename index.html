@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shifter</title>
+<style>
+:root{color-scheme:dark;--bg:#202020;--bar:#2b2b2b;--tx:#e6e6e6;--mute:#8a8a8a;--ac:#7fcdc4;--line:#3a3a3a}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:720px;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:0 12px 100px}
+header{display:flex;justify-content:space-between;align-items:center}h2{font-size:22px}
+input,select,textarea,button{width:100%;margin:4px 0;padding:12px;font:inherit;color:inherit;background:var(--bar);border:1px solid var(--line);border-radius:10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+button{cursor:pointer;font-weight:600}.s{width:auto;color:var(--ac);border-color:var(--ac);padding:7px 12px;margin:4px 4px 0 0}
+h3{color:var(--ac);margin:20px 0 6px}
+.d{background:#000;border:1px solid var(--line);border-left:4px solid #b8860b;border-radius:6px;padding:14px;margin-bottom:8px;white-space:pre-wrap}
+.t{outline:2px solid var(--ac)}.m{color:var(--mute);white-space:pre-wrap}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav:empty{display:none}
+nav button{border:0;background:none;margin:0;padding:10px 0;font-size:13px;color:var(--mute);white-space:pre-line}nav .on{color:var(--ac)}
+</style></head><body><header><h2>Shifter</h2><span id="acc"></span></header><main id="v">Loading…</main><nav id="nav"></nav>
+<script type="module">
+/* ===== Firebase ayarlarını buraya yapıştır ===== */
+const config = {
+  apiKey: "AIzaSyC95qg6GiPEDU-qOzy4khGjQmkeqJ0MT2k",
+  authDomain: "shifter-1eb67.firebaseapp.com",
+  projectId: "shifter-1eb67",
+  storageBucket: "shifter-1eb67.firebasestorage.app",
+  messagingSenderId: "476040868288",
+  appId: "1:476040868288:web:8b34a77576c14914c1d825"
+};
+/* ================================================ */
+const F='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+const {initializeApp}=await import(F+'app.js');
+const A=await import(F+'auth.js'), S=await import(F+'firestore.js');
+if(config.apiKey==='BURAYA'){document.getElementById('v').textContent='Önce index.html içine Firebase ayarlarını yapıştır.';throw Error('config')}
+const app=initializeApp(config), auth=A.getAuth(app);
+const db=S.initializeFirestore(app,{localCache:S.persistentLocalCache()});
+
+const DEF={rem:"Selam Alejkum {EMRI}, të ta përkujtoj se nesër {DATA} je {NDRIMI}, shifmi",
+msg:"Selam Alejkum, të të informoj se prej {FILLIMI} deri {MBARIMI} jam ne tur, për mu kan me shku:\n{DATA} {NDRIMI} do te jet {EMRI}",
+mk_msg:"Zdravo, da te izvestam deka od {FILLIMI} do {MBARIMI} ke bidam na tura, mesto mene ke bidat:\n{DATA} {NDRIMI} ke bide {EMRI}"};
+DEF.dir_msg=DEF.mk_msg;
+const DAYS=["E diel","E hënë","E martë","E mërkurë","E enjte","E premte","E shtunë"], HOUR=14;
+const empty=()=>({data:{me:'',boss:'',director:'',people:[],tours:[]},templates:{},sent:[]});
+let st=empty(), ref, unsub, ready=false, tab=0, edit=null, T={s:'',e:'',subs:{}};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.toISOString().slice(0,10), num=s=>Date.parse(s)/864e5;
+const today=()=>{const n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))};
+const add=(s,n)=>iso(new Date((num(s)+n)*864e5));
+const fmt=s=>s.split('-').reverse().join('.'), day=s=>DAYS[new Date(s).getUTCDay()];
+const P=n=>st.data.people.find(p=>p.name===n);
+function shift(p,d){ if(!p?.cycleStart)return null; const m=((num(d)-num(p.cycleStart)+p.startShift)%4+4)%4; return m<2?m:null }
+const sn=(s,mk)=>mk?(s?'III Smena':'I Smena'):(s?'Ndrimi III':'Ndrimi I');
+const tpl=k=>st.templates[k]??DEF[k];
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
+function wa(phone,text){ let d=phone.replace(/\D/g,''); if(!phone.trim().startsWith('+')){ if(d.startsWith('00'))d=d.slice(2); else if(d.startsWith('0'))d='389'+d.slice(1) }
+  window.open(`https://wa.me/${d}?text=${encodeURIComponent(text)}`,'_blank') }
+function msgName(n,mk){ const k=n.trim().toLowerCase(), m=mk?{taip:'Taip',alush:'Alush',xhemo:'Dzemo'}:{taip:"Taip'i",alush:"Alush'i",xhemo:"Xhem'a"};
+  return m[k]||(mk||n.includes("'")?n.trim():n.trim()+"'i") }
+function list(key){ const mk=key!=='msg', me=P(st.data.me), raw=tpl(key).split(/\r?\n/), head=raw.shift();
+  const line=(raw.join('\n')||'{DATA} {NDRIMI}: {EMRI}').replace(/\{EMRI\}['’]i/g,'{EMRI}');
+  return [fill(head,{FILLIMI:fmt(T.s),MBARIMI:fmt(T.e)}), ...Object.keys(T.subs).sort().filter(d=>d>=T.s&&d<=T.e&&shift(me,d)!==null&&T.subs[d])
+    .map(d=>fill(line,{DATA_FULL:fmt(d),DATA:fmt(d).slice(0,5),NDRIMI:sn(shift(me,d),mk),EMRI:msgName(T.subs[d],mk)}))].join('\n') }
+const rems=()=>{const me=P(st.data.me); return st.data.tours.flatMap(t=>Object.entries(t.subs))
+  .map(([d,n])=>({d,p:P(n),s:shift(me,d)})).filter(r=>r.p&&r.s!==null&&r.d>today()).sort((a,b)=>a.d.localeCompare(b.d))};
+const remMsg=r=>fill(tpl('rem'),{EMRI:r.p.name,DATA:fmt(r.d),NDRIMI:sn(r.s)});
+
+function save(){ if(!ready)return alert('Still loading your data. Try again in a moment.');
+  S.setDoc(ref,st).catch(e=>alert('Not saved: '+e.message)); render() }
+function calendar(){ const z=s=>s.replace(/-/g,''), x=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
+  const ev=rems().map(r=>`BEGIN:VEVENT\r\nUID:${r.d}@shifter\r\nDTSTAMP:${z(today())}T000000Z\r\nDTSTART:${z(add(r.d,-1))}T${HOUR}0000\r\nDURATION:PT15M\r\nSUMMARY:${x('Dërgo mesazh: '+r.p.name)}\r\nDESCRIPTION:${x(remMsg(r))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Shifter\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\n`).join('');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Shifter//EN\r\n${ev}END:VCALENDAR\r\n`],{type:'text/calendar'})); a.download='shifter.ics'; a.click() }
+
+async function importOld(){ const email=prompt('Old account e-mail'), password=email&&prompt('Old account password'); if(!password)return;
+  const U='https://bqznjgazioymymntrrgt.supabase.co', K='sb_publishable_IWAGVq6wt2jsazHd4DYwYQ_EXtKtAfc';
+  try{ const h={apikey:K,'Content-Type':'application/json'};
+    const l=await (await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:h,body:JSON.stringify({email,password})})).json();
+    if(!l.access_token)throw Error('Sign in failed');
+    const res=await fetch(U+'/rest/v1/shifter_states?select=data,templates,sent&user_id=eq.'+l.user.id,{headers:{...h,Authorization:'Bearer '+l.access_token}});
+    const [row]=await res.json(); if(!row)throw Error('No data in the old account');
+    if(!confirm('Replace the data here with the old account data?'))return;
+    const e=empty(); st={data:{...e.data,...row.data},templates:row.templates||{},sent:row.sent||[]}; save();
+  }catch(e){alert(e.message)} }
+
+const btn=(a,t,i='',c='s')=>`<button class="${c}" data-a="${a}" data-i="${esc(i)}">${t}</button>`;
+let search='';
+const views=[
+()=>{ let h=`<input type="date" id="q" value="${search}">`, from=search||today();
+  for(let i=0;i<(search?14:400);i++){const d=add(from,i);
+    const who=[0,1].flatMap(s=>st.data.people.filter(p=>p.name!==st.data.boss&&p.name!==st.data.director&&shift(p,d)===s).map(p=>`<b>${esc(p.name)}</b>  ${sn(s)}`));
+    h+=`<div class="d ${d===today()?'t':''}"><b>${fmt(d)} ${day(d)}</b>\n${who.join('\n')||'—'}</div>`} return h },
+()=>{ const me=P(st.data.me); if(!me)return 'First select yourself in People ("This is me").';
+  const others=st.data.people.filter(p=>![st.data.me,st.data.boss,st.data.director].includes(p.name));
+  let h=`Start<input type="date" id="ts" value="${T.s}">End<input type="date" id="te" value="${T.e}">`;
+  if(T.s&&T.e>=T.s){ for(let d=T.s,i=0;d<=T.e&&i<120;d=add(d,1),i++) if(shift(me,d)!==null)
+      h+=`<div>${fmt(d)} ${day(d)} – ${sn(shift(me,d))}<select data-day="${d}"><option value="">—</option>${others.map(p=>`<option ${T.subs[d]===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+    h+=btn('savetour','Save tour','','')+`<h3>List for colleagues</h3><div class="m">${esc(list('msg'))}</div>`+others.map(p=>btn('send','Send to '+esc(p.name),'msg|'+p.name)).join('');
+    for(const [k,n,l] of [['mk_msg',st.data.boss,'Supervisor'],['dir_msg',st.data.director,'Director']]) if(P(n))
+      h+=`<h3>${l} message</h3><div class="m">${esc(list(k))}</div>`+btn('send','Send to '+esc(n),k+'|'+n) }
+  h+='<h3>Saved tours</h3>'+st.data.tours.map((t,i)=>`<div class="d">${fmt(t.start)} – ${fmt(t.end)} ${btn('open','Open',i)}${btn('deltour','Delete',i)}</div>`).join('');
+  return h+'<h3>Reminders (14:00, day before)</h3>'+rems().map((r,i)=>`<div class="d">${fmt(add(r.d,-1))} → ${esc(r.p.name)}, ${sn(r.s)} ${btn('remind','Send',i)}</div>`).join('')+btn('ics','Add reminders to phone calendar','','') },
+()=>{ const p=edit===null?{}:st.data.people[edit], is=k=>p.name&&st.data[k]===p.name?'checked':'';
+  return `<input id="n" placeholder="Name" value="${esc(p.name)}"><input id="ph" type="tel" placeholder="WhatsApp (+389…)" value="${esc(p.phone)}">`+
+  (navigator.contacts?btn('contact','Pick from contacts','',''):'')+
+  `Cycle start<input type="date" id="cs" value="${p.cycleStart||''}">On that day<select id="sh"><option value="0">Ndrimi I</option><option value="1" ${p.startShift===1?'selected':''}>Ndrimi III</option></select>
+  <label><input type="checkbox" id="me" ${is('me')}> This is me</label> <label><input type="checkbox" id="boss" ${is('boss')}> Supervisor</label> <label><input type="checkbox" id="director" ${is('director')}> Director</label>`+
+  btn('saveperson','Save','','')+st.data.people.map((q,i)=>`<div class="d"><b>${esc(q.name)}</b> ${esc(q.phone)}\n${btn('up','▲',i)}${btn('down','▼',i)}${btn('edit','Edit',i)}${btn('del','Delete',i)}</div>`).join('') },
+()=>'<p class="m">Tags: {EMRI} {DATA} {DATA_FULL} {NDRIMI} {FILLIMI} {MBARIMI}</p>'+[['rem','Reminder'],['msg','Colleagues list'],['mk_msg','Supervisor'],['dir_msg','Director']]
+  .map(([k,l])=>`<h3>${l}</h3><textarea rows="4" id="${k}">${esc(tpl(k))}</textarea>`).join('')+btn('savetpl','Save','','')+btn('reset','Reset to default','','')+btn('import','Import from old Shifter account','','')
+];
+function render(){ if(!auth.currentUser)return;
+  $('v').innerHTML=views[tab]();
+  $('nav').innerHTML=['📅\nShifts','🧳\nTour','👥\nPeople','✉️\nMessages'].map((n,i)=>btn('tab',n,i,i===tab?'on':'')).join('') }
+
+const act={
+ tab:i=>{tab=+i;edit=null;render()},
+ out:()=>confirm('Sign out?')&&A.signOut(auth),
+ login:()=>A.signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(e=>alert(e.message)),
+ signup:()=>A.createUserWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(e=>alert(e.message)),
+ reset_pw:()=>{const m=$('em').value.trim();if(!m)return alert('Enter your email.');A.sendPasswordResetEmail(auth,m).then(()=>alert('Reset link sent to your email.')).catch(e=>alert(e.message))},
+ google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>alert(e.message)),
+ contact:async()=>{const [c]=await navigator.contacts.select(['name','tel']);if(c){$('n').value||=c.name?.[0]||'';$('ph').value=c.tel?.[0]||''}},
+ saveperson:()=>{const d=st.data,name=$('n').value.trim(),phone=$('ph').value.trim(),cycleStart=$('cs').value;
+   const flags=['me','boss','director'].map(k=>[k,$(k).checked]);
+   if(!name||!phone||(!cycleStart&&!$('boss').checked&&!$('director').checked))return alert('Enter name, phone and cycle start date');
+   const i=edit??d.people.findIndex(p=>p.name===name), old=d.people[i]?.name??name, p={name,phone,cycleStart,startShift:+$('sh').value};
+   if(i<0)d.people.push(p);else d.people[i]=p;
+   for(const [k,on] of flags){if(d[k]===old)d[k]='';if(on)d[k]=name}
+   if(old!==name)d.tours.forEach(t=>Object.keys(t.subs).forEach(x=>{if(t.subs[x]===old)t.subs[x]=name}));
+   edit=null;save()},
+ edit:i=>{edit=+i;render();scrollTo(0,0)},
+ del:i=>{const n=st.data.people[i].name;if(!confirm('Delete '+n+'?'))return;st.data.people.splice(i,1);['me','boss','director'].forEach(k=>{if(st.data[k]===n)st.data[k]=''});edit=null;save()},
+ up:i=>move(+i,-1), down:i=>move(+i,1),
+ savetour:()=>{const me=P(st.data.me),subs=Object.fromEntries(Object.entries(T.subs).filter(([d,n])=>n&&d>=T.s&&d<=T.e&&shift(me,d)!==null));
+   st.data.tours=st.data.tours.filter(t=>t.start!==T.s||t.end!==T.e).concat({start:T.s,end:T.e,subs});save()},
+ open:i=>{const t=st.data.tours[i];T={s:t.start,e:t.end,subs:{...t.subs}};render();scrollTo(0,0)},
+ deltour:i=>{if(confirm('Delete tour?')){st.data.tours.splice(i,1);save()}},
+ send:v=>{const [k,n]=v.split('|');wa(P(n).phone,list(k))},
+ remind:i=>{const r=rems()[i];if(confirm(remMsg(r)))wa(r.p.phone,remMsg(r))},
+ ics:calendar,
+ savetpl:()=>{for(const k in DEF)st.templates[k]=$(k).value;save()},
+ reset:()=>{st.templates={};save()},
+ import:importOld
+};
+function move(i,n){const p=st.data.people,j=i+n;if(p[j]){[p[i],p[j]]=[p[j],p[i]];edit=null;save()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.i)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='q'){search=t.value;render()}
+  if(t.id==='ts'){T.s=t.value;render()} if(t.id==='te'){T.e=t.value;render()}
+  if(t.dataset.day){T.subs[t.dataset.day]=t.value;render()}});
+
+A.onAuthStateChanged(auth,u=>{ unsub?.();st=empty();ready=false;edit=null;T={s:'',e:'',subs:{}};
+  if(!u){$('acc').innerHTML='';$('nav').innerHTML='';$('v').innerHTML='<h3>Sign in</h3><input id="em" type="email" placeholder="E-mail"><input id="pw" type="password" placeholder="Password">'+btn('login','Sign in','','')+btn('signup','Create account','','')+btn('google','Continue with Google','','')+btn('reset_pw','Forgot password','','');return}
+  $('acc').innerHTML=btn('out','Sign out');ref=S.doc(db,'users',u.uid);
+  unsub=S.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    if(snap.exists()){const e=empty(),x=snap.data();st={...e,...x,data:{...e.data,...x.data}}}
+    ready=snap.exists()||!snap.metadata.fromCache;
+    if(!document.activeElement?.matches('input,textarea,select'))render()
+  },e=>alert(e.message)) });
+</script></body></html>
