@@ -24,6 +24,13 @@ h3{color:var(--ac);font-size:18px;margin:18px 0 8px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16191f;border-top:1px solid var(--line)}
 nav:empty{display:none}
 nav button{border:0;border-radius:0;background:none;margin:0;padding:17px 0;font-size:16px;font-weight:400;color:var(--mute)}nav .on{color:var(--ac);font-weight:700}
+body{padding-bottom:96px}
+nav{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;font-size:12.5px}
+nav svg{width:60px;height:30px;padding:4px 19px;border-radius:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav .on svg{background:#1b3348}
+button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--ac)}
+.p,input,textarea,button,.pick{border-radius:14px}.s{border-radius:18px}
 </style></head><body><header><h2>Shifter</h2><span id="acc"></span></header><main id="v">Loading…</main><nav id="nav"></nav>
 <script type="module">
 /* ===== Firebase ayarlarını buraya yapıştır ===== */
@@ -121,7 +128,7 @@ const views=[
 ];
 function render(){ if(!auth.currentUser)return;
   $('v').innerHTML=views[tab]();
-  $('nav').innerHTML=['Shifts','Tour','People','Messages'].map((n,i)=>btn('tab',n,i,i===tab?'on':'')).join('') }
+  $('nav').innerHTML=['<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Shifts','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Tour','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.6M18 14.8c2.2.7 3.5 2.4 3.5 5.2"/></svg>People','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1zM8 9h8M8 13h5"/></svg>Messages'].map((n,i)=>btn('tab',n,i,i===tab?'on':'')).join('') }
 
 const act={
  tab:i=>{tab=+i;edit=null;render()},
