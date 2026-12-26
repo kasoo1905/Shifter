@@ -39,7 +39,7 @@ button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--
 .p,input,textarea,button,.pick{border-radius:14px}.s{border-radius:18px}
 header{position:static;background:none;flex-direction:column;justify-content:center;gap:4px;height:auto;margin:0 15px;padding:20px 0 8px;border-top:1px solid var(--line)}
 header[hidden]{display:none}main{padding-top:calc(12px + env(safe-area-inset-top))}
-.row.a{background:#1d2a39}.row.t{background:#3a3212}.sl{display:grid;grid-template-columns:max-content max-content;column-gap:26px;row-gap:4px;margin-top:4px;align-items:baseline}.sl b{font-weight:700;white-space:nowrap}.sl span{white-space:nowrap}
+.row.a{background:#1d2a39}.row.t{background:#3a3212}.sl{display:grid;grid-template-columns:var(--nw,max-content) max-content;column-gap:14px;row-gap:4px;margin-top:4px;align-items:baseline}.sl b{font-weight:700;white-space:nowrap}.sl span{white-space:nowrap}
 .dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;white-space:normal;font-weight:700}
 .dt{background:#4ea8de;color:#0d0f12;border-radius:999px;padding:5px 14px;font-size:19px;font-variant-numeric:tabular-nums}
 .dn{border:1.5px solid #4ea8de;color:#9fd4f5;border-radius:999px;padding:3.5px 13px;font-size:17px}
@@ -143,8 +143,10 @@ const views=[
 ()=>'<p class="m">Tags: {EMRI} {DATA} {DATA_FULL} {NDRIMI} {FILLIMI} {MBARIMI} {SUPERVISOR} {DIRECTOR}</p>'+[['rem','Reminder'],['msg','Colleagues list'],['mk_msg','Supervisor'],['dir_msg','Director']]
   .map(([k,l])=>`<h3>${l}</h3><textarea rows="4" id="${k}">${esc(tpl(k))}</textarea>`).join('')+'<p class="m">Changes are saved automatically.</p>'
 ];
+/* en uzun isim genişliğine göre tüm satırlarda isim sütununu hizala */
+function alignNames(){const r=document.documentElement;r.style.setProperty('--nw','max-content');let m=0;document.querySelectorAll('.sl b').forEach(b=>{m=Math.max(m,b.offsetWidth)});if(m)r.style.setProperty('--nw',m+'px')}
 function render(){ if(!auth.currentUser)return;
-  $('v').innerHTML=views[tab]();
+  $('v').innerHTML=views[tab](); alignNames();
   document.querySelector('header').hidden=tab!==3;
   $('nav').innerHTML=['<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Shifts','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Tour','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.6M18 14.8c2.2.7 3.5 2.4 3.5 5.2"/></svg>People','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1zM8 9h8M8 13h5"/></svg>Messages'].map((n,i)=>btn('tab',n,i,i===tab?'on':'')).join('') }
 
