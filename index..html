@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shifter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d0f12">
+<style>
+:root{color-scheme:dark;--ac:#4ea8de;--el:#1e232b;--line:#262b34;--mute:#9aa4b2}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:720px;background:#14171c;color:#eceff4;font:700 17px/1.3 Roboto,system-ui,sans-serif;padding-bottom:80px}
+header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#0d0f12;height:60px;padding:0 15px}
+h2{font-size:24px;margin:0}#acc button{width:auto;background:none;border:0;color:var(--mute);margin:0;padding:8px 0}
+main{padding:12px 15px}
+input,textarea,button,.pick{display:block;width:100%;margin:8px 0;padding:13px;font:700 17px Roboto,system-ui,sans-serif;color:#eceff4;background:var(--el);border:1px solid var(--line);border-radius:11px;outline:none}
+input{font-size:18px}textarea{font-size:19px;line-height:1.3;field-sizing:content;min-height:90px}
+input:focus,textarea:focus{border-color:var(--ac)}button{cursor:pointer}
+.pick{position:relative;text-align:center}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+label.c{display:block;margin:12px 6px}label.r{display:inline-block;margin:6px 12px 6px 6px;font-weight:700}
+label input{display:inline;width:19px;height:19px;margin:0 8px 0 0;padding:0;vertical-align:-3px;accent-color:var(--ac)}
+select{width:100%;padding:12px;font:inherit;color:inherit;background:var(--el);border:1px solid var(--line);border-radius:8px}
+.s{display:inline-block;width:auto;color:var(--ac);background:#1b3348;border:0;border-radius:8px;padding:10px 13px;margin:6px 6px 0 0}
+h3{color:var(--ac);font-size:18px;margin:18px 0 8px}
+.d{border-top:1px solid var(--line);padding:12px 0}
+.p{background:var(--el);border:1px solid var(--line);border-radius:11px;padding:12px;margin:12px 0;white-space:pre-wrap}
+.row{margin:0 -15px;padding:12px 15px;border-bottom:1px solid var(--line);white-space:pre-wrap;font-size:18.5px;font-weight:400;line-height:21px}
+.row.t{background:#2a2510}.month{margin:0 -15px;padding:13px 15px;background:#182232;color:var(--ac);font-size:19px}
+.m{color:var(--mute);white-space:pre-wrap;font-size:15.5px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16191f;border-top:1px solid var(--line)}
+nav:empty{display:none}
+nav button{border:0;border-radius:0;background:none;margin:0;padding:17px 0;font-size:16px;font-weight:400;color:var(--mute)}nav .on{color:var(--ac);font-weight:700}
+body{padding-bottom:96px}
+nav{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;font-size:12.5px}
+nav svg{width:60px;height:30px;padding:4px 19px;border-radius:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav .on svg{background:#1b3348}
+button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--ac)}
+.p,input,textarea,button,.pick{border-radius:14px}.s{border-radius:18px}
+header{position:static;background:none;flex-direction:column;justify-content:center;gap:4px;height:auto;margin:0 15px;padding:20px 0 8px;border-top:1px solid var(--line)}
+header[hidden]{display:none}main{padding-top:calc(12px + env(safe-area-inset-top))}
+.row.a{background:#1d2a39}.row.t{background:#3a3212}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;white-space:normal;font-weight:700}
+.dt{background:#4ea8de;color:#0d0f12;border-radius:999px;padding:5px 14px;font-size:19px;font-variant-numeric:tabular-nums}
+.dn{border:1.5px solid #4ea8de;color:#9fd4f5;border-radius:999px;padding:3.5px 13px;font-size:17px}
+.sot{background:#f0b400;color:#000;border-radius:999px;padding:5px 12px;font-size:15px}
+.row.t .dt{background:#f0b400}.row.t .dn{border-color:#f0b400;color:#ffd666}
+.s[data-a="send"]{display:block;width:100%;margin:8px 0;padding:14px}
+.s[data-a="viber"]{display:block;width:100%;margin:8px 0;padding:14px}
+</style></head><body><main id="v">Loading…</main><header hidden><span id="acc"></span></header><nav id="nav"></nav>
+<script type="module">
+/* ===== Firebase ayarlarını buraya yapıştır ===== */
+const config = {
+  apiKey: "AIzaSyC95qg6GiPEDU-qOzy4khGjQmkeqJ0MT2k",
+  authDomain: "shifter-1eb67.firebaseapp.com",
+  projectId: "shifter-1eb67",
+  storageBucket: "shifter-1eb67.firebasestorage.app",
+  messagingSenderId: "476040868288",
+  appId: "1:476040868288:web:8b34a77576c14914c1d825"
+};
+/* ================================================ */
+const F='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+const {initializeApp}=await import(F+'app.js');
+const A=await import(F+'auth.js'), S=await import(F+'firestore.js');
+if(config.apiKey==='BURAYA'){document.getElementById('v').textContent='Önce index.html içine Firebase ayarlarını yapıştır.';throw Error('config')}
+const app=initializeApp(config), auth=A.getAuth(app);
+const db=S.initializeFirestore(app,{localCache:S.persistentLocalCache()});
+
+const DEF={rem:"Selam Alejkum {EMRI}, të ta përkujtoj se nesër {DATA} je {NDRIMI}, shifmi",
+msg:"Selam Alejkum, të të informoj se prej {FILLIMI} deri {MBARIMI} jam ne tur, për mu kan me shku:\n{DATA} {NDRIMI} do te jet {EMRI}",
+mk_msg:"Zdravo {SUPERVISOR}, da te izvestam deka od {FILLIMI} do {MBARIMI} ke bidam na tura, mesto mene ke bidat:\n{DATA} {NDRIMI} ke bide {EMRI}"};
+DEF.dir_msg=DEF.mk_msg.replace('{SUPERVISOR}','{DIRECTOR}');
+const DAYS=["E diel","E hënë","E martë","E mërkurë","E enjte","E premte","E shtunë"], HOUR=14;
+const empty=()=>({data:{me:'',boss:'',director:'',people:[],tours:[]},templates:{},sent:[]});
+let st=empty(), ref, unsub, ready=false, tab=0, edit=null, T={s:'',e:'',subs:{}};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.toISOString().slice(0,10), num=s=>Date.parse(s)/864e5;
+const today=()=>{const n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))};
+const add=(s,n)=>iso(new Date((num(s)+n)*864e5));
+const fmt=s=>s.split('-').reverse().join('.'), day=s=>DAYS[new Date(s).getUTCDay()];
+const P=n=>st.data.people.find(p=>p.name===n);
+function shift(p,d){ if(!p?.cycleStart)return null; const m=((num(d)-num(p.cycleStart)+p.startShift)%4+4)%4; return m<2?m:null }
+const sn=(s,mk)=>mk?(s?'III Smena':'I Smena'):(s?'Ndrimi III':'Ndrimi I');
+const tpl=k=>st.templates[k]??DEF[k];
+const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
+function wa(phone,text){ let d=phone.replace(/\D/g,''); if(!phone.trim().startsWith('+')){ if(d.startsWith('00'))d=d.slice(2); else if(d.startsWith('0'))d='389'+d.slice(1) }
+  window.open(`https://wa.me/${d}?text=${encodeURIComponent(text)}`,'_blank') }
+function msgName(n,mk){ const k=n.trim().toLowerCase(), m=mk?{taip:'Taip',alush:'Alush',xhemo:'Dzemo'}:{taip:"Taip'i",alush:"Alush'i",xhemo:"Xhem'a"};
+  return m[k]||(mk||n.includes("'")?n.trim():n.trim()+"'i") }
+function list(key){ const mk=key!=='msg', me=P(st.data.me), raw=tpl(key).split(/\r?\n/), head=raw.shift();
+  const line=(raw.join('\n')||'{DATA} {NDRIMI}: {EMRI}').replace(/\{EMRI\}['’]i/g,'{EMRI}');
+  const who=key==='mk_msg'?st.data.boss:key==='dir_msg'?st.data.director:'';
+  return [fill(who?head.replace(/^Zdravo\s*,/,'Zdravo '+who+','):head,{FILLIMI:fmt(T.s),MBARIMI:fmt(T.e),SUPERVISOR:st.data.boss,DIRECTOR:st.data.director}), ...Object.keys(T.subs).sort().filter(d=>d>=T.s&&d<=T.e&&shift(me,d)!==null&&T.subs[d])
+    .map(d=>fill(line,{DATA_FULL:fmt(d),DATA:fmt(d).slice(0,5),NDRIMI:sn(shift(me,d),mk),EMRI:msgName(T.subs[d],mk)}))].join('\n') }
+const rems=()=>{const me=P(st.data.me); return st.data.tours.flatMap(t=>Object.entries(t.subs))
+  .map(([d,n])=>({d,p:P(n),s:shift(me,d)})).filter(r=>r.p&&r.s!==null&&r.d>today()).sort((a,b)=>a.d.localeCompare(b.d))};
+const remMsg=r=>fill(tpl('rem'),{EMRI:r.p.name,DATA:fmt(r.d),NDRIMI:sn(r.s)});
+
+function save(){ if(!ready)return alert('Still loading your data. Try again in a moment.');
+  S.setDoc(ref,st).catch(e=>alert('Not saved: '+e.message)); render() }
+function calendar(){ const z=s=>s.replace(/-/g,''), x=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
+  const ev=rems().map(r=>`BEGIN:VEVENT\r\nUID:${r.d}@shifter\r\nDTSTAMP:${z(today())}T000000Z\r\nDTSTART:${z(add(r.d,-1))}T${HOUR}0000\r\nDURATION:PT15M\r\nSUMMARY:${x('Dërgo mesazh: '+r.p.name)}\r\nDESCRIPTION:${x(remMsg(r))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Shifter\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\n`).join('');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Shifter//EN\r\n${ev}END:VCALENDAR\r\n`],{type:'text/calendar'})); a.download='shifter.ics'; a.click() }
+
+async function importOld(){ const email=prompt('Old account e-mail'), password=email&&prompt('Old account password'); if(!password)return;
+  const U='https://bqznjgazioymymntrrgt.supabase.co', K='sb_publishable_IWAGVq6wt2jsazHd4DYwYQ_EXtKtAfc';
+  try{ const h={apikey:K,'Content-Type':'application/json'};
+    const l=await (await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:h,body:JSON.stringify({email,password})})).json();
+    if(!l.access_token)throw Error('Sign in failed');
+    const res=await fetch(U+'/rest/v1/shifter_states?select=data,templates,sent&user_id=eq.'+l.user.id,{headers:{...h,Authorization:'Bearer '+l.access_token}});
+    const [row]=await res.json(); if(!row)throw Error('No data in the old account');
+    if(!confirm('Replace the data here with the old account data?'))return;
+    const e=empty(); st={data:{...e.data,...row.data},templates:row.templates||{},sent:row.sent||[]}; save();
+  }catch(e){alert(e.message)} }
+
+const pick=(id,l,v)=>`<label class="pick"><span data-l="${l}">${l}${v?fmt(v):'select'}</span><input type="date" id="${id}" value="${v||''}"></label>`;
+const btn=(a,t,i='',c='s')=>`<button class="${c}" data-a="${a}" data-i="${esc(i)}">${t}</button>`;
+let search='';
+const views=[
+()=>{ const MON=['Janar','Shkurt','Mars','Prill','Maj','Qershor','Korrik','Gusht','Shtator','Tetor','Nëntor','Dhjetor'];
+  let h=`<label class="pick"><span>🔍 ${search?fmt(search):'Search by date'}</span><input type="date" id="q" value="${search}"></label>`, from=search||today(), last='';
+  for(let i=0;i<(search?14:400);i++){const d=add(from,i);
+    if(d.slice(0,7)!==last){last=d.slice(0,7);h+=`<div class="month">${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}</div>`}
+    const who=[0,1].flatMap(s=>st.data.people.filter(p=>p.name!==st.data.boss&&p.name!==st.data.director&&shift(p,d)===s).map(p=>`   <b>${esc(p.name)}</b>      ${sn(s)}`));
+    h+=`<div class="row ${num(d)%2?'a':''} ${d===today()?'t':''}"><div class="dh"><span class="dt">${fmt(d)}</span><span class="dn">${day(d)}</span>${d===today()?'<span class="sot">sot</span>':''}</div>${who.join('\n')||'   —'}</div>`} return h },
+()=>{ const me=P(st.data.me); if(!me)return 'First select yourself in People ("This is me").';
+  const others=st.data.people.filter(p=>![st.data.me,st.data.boss,st.data.director].includes(p.name));
+  let h=pick('ts','Start: ',T.s)+pick('te','End: ',T.e);
+  if(T.s&&T.e>=T.s){ for(let d=T.s,i=0;d<=T.e&&i<120;d=add(d,1),i++) if(shift(me,d)!==null)
+      h+=`<div>${fmt(d)} ${day(d)} – ${sn(shift(me,d))}<select data-day="${d}"><option value="">—</option>${others.map(p=>`<option ${T.subs[d]===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
+    h+=btn('savetour','Save tour','','')+`<h3>List for colleagues</h3><div class="m">${esc(list('msg'))}</div>`+others.map(p=>btn('send','Send to '+esc(p.name),'msg|'+p.name)).join('');
+    for(const [k,n,l] of [['mk_msg',st.data.boss,'Supervisor'],['dir_msg',st.data.director,'Director']]) if(P(n))
+      h+=`<h3>${l} message</h3><div class="m">${esc(list(k))}</div>`+btn('viber','Send to '+esc(n),k+'|'+n) }
+  h+='<h3>Saved tours</h3>'+st.data.tours.map((t,i)=>`<div class="d">${fmt(t.start)} – ${fmt(t.end)} ${btn('open','Open',i)}${btn('deltour','Delete',i)}</div>`).join('');
+  return h+'<h3>Reminders (14:00, day before)</h3>'+rems().map((r,i)=>`<div class="d">${fmt(add(r.d,-1))} → ${esc(r.p.name)}, ${sn(r.s)} ${btn('remind','Send',i)}</div>`).join('')+btn('ics','Add reminders to phone calendar','','') },
+()=>{ const p=edit===null?{}:st.data.people[edit], is=k=>p.name&&st.data[k]===p.name?'checked':'';
+  return `<input id="n" placeholder="Name" value="${esc(p.name)}"><input id="ph" type="tel" placeholder="WhatsApp (+389…)" value="${esc(p.phone)}">`+
+  (navigator.contacts?btn('contact','Pick from contacts','',''):'')+
+  pick('cs','Cycle start: ',p.cycleStart)+`<div>On that day:</div><label class="r"><input type="radio" name="sh" value="0" ${p.startShift===1?'':'checked'}>Ndrimi I</label><label class="r"><input type="radio" name="sh" value="1" ${p.startShift===1?'checked':''}>Ndrimi III</label>
+  <label class="c"><input type="checkbox" id="me" ${is('me')}>This is me</label> <label class="c"><input type="checkbox" id="boss" ${is('boss')}>Supervisor</label> <label class="c"><input type="checkbox" id="director" ${is('director')}>Director</label>`+
+  btn('saveperson','Save','','')+st.data.people.map((q,i)=>`<div class="p">${esc(q.name)}\n${esc(q.phone)}${q.cycleStart?`\nCycle: ${fmt(q.cycleStart)} ${sn(q.startShift)}`:''}\n${btn('up','▲',i)}${btn('down','▼',i)}${btn('edit','Edit',i)}${btn('del','Delete',i)}</div>`).join('') },
+()=>'<p class="m">Tags: {EMRI} {DATA} {DATA_FULL} {NDRIMI} {FILLIMI} {MBARIMI} {SUPERVISOR} {DIRECTOR}</p>'+[['rem','Reminder'],['msg','Colleagues list'],['mk_msg','Supervisor'],['dir_msg','Director']]
+  .map(([k,l])=>`<h3>${l}</h3><textarea rows="4" id="${k}">${esc(tpl(k))}</textarea>`).join('')+'<p class="m">Changes are saved automatically.</p>'
+];
+function render(){ if(!auth.currentUser)return;
+  $('v').innerHTML=views[tab]();
+  document.querySelector('header').hidden=tab!==3;
+  $('nav').innerHTML=['<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Shifts','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Tour','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.6M18 14.8c2.2.7 3.5 2.4 3.5 5.2"/></svg>People','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1zM8 9h8M8 13h5"/></svg>Messages'].map((n,i)=>btn('tab',n,i,i===tab?'on':'')).join('') }
+
+const act={
+ tab:i=>{tab=+i;edit=null;render()},
+ out:()=>confirm('Sign out?')&&A.signOut(auth),
+ login:()=>A.signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(e=>alert(e.message)),
+ signup:()=>A.createUserWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(e=>alert(e.message)),
+ reset_pw:()=>{const m=$('em').value.trim();if(!m)return alert('Enter your email.');A.sendPasswordResetEmail(auth,m).then(()=>alert('Reset link sent to your email.')).catch(e=>alert(e.message))},
+ google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>alert(e.message)),
+ contact:async()=>{const [c]=await navigator.contacts.select(['name','tel']);if(c){$('n').value||=c.name?.[0]||'';$('ph').value=c.tel?.[0]||''}},
+ saveperson:()=>{const d=st.data,name=$('n').value.trim(),phone=$('ph').value.trim(),cycleStart=$('cs').value;
+   const flags=['me','boss','director'].map(k=>[k,$(k).checked]);
+   if(!name||!phone||(!cycleStart&&!$('boss').checked&&!$('director').checked))return alert('Enter name, phone and cycle start date');
+   const i=edit??d.people.findIndex(p=>p.name===name), old=d.people[i]?.name??name, p={name,phone,cycleStart,startShift:+document.querySelector('[name=sh]:checked').value};
+   if(i<0)d.people.push(p);else d.people[i]=p;
+   for(const [k,on] of flags){if(d[k]===old)d[k]='';if(on)d[k]=name}
+   if(old!==name)d.tours.forEach(t=>Object.keys(t.subs).forEach(x=>{if(t.subs[x]===old)t.subs[x]=name}));
+   edit=null;save()},
+ edit:i=>{edit=+i;render();scrollTo(0,0)},
+ del:i=>{const n=st.data.people[i].name;if(!confirm('Delete '+n+'?'))return;st.data.people.splice(i,1);['me','boss','director'].forEach(k=>{if(st.data[k]===n)st.data[k]=''});edit=null;save()},
+ up:i=>move(+i,-1), down:i=>move(+i,1),
+ savetour:()=>{const me=P(st.data.me),subs=Object.fromEntries(Object.entries(T.subs).filter(([d,n])=>n&&d>=T.s&&d<=T.e&&shift(me,d)!==null));
+   st.data.tours=st.data.tours.filter(t=>t.start!==T.s||t.end!==T.e).concat({start:T.s,end:T.e,subs});save()},
+ open:i=>{const t=st.data.tours[i];T={s:t.start,e:t.end,subs:{...t.subs}};render();scrollTo(0,0)},
+ deltour:i=>{if(confirm('Delete tour?')){st.data.tours.splice(i,1);save()}},
+ viber:v=>{const [k,n]=v.split('|'),text=list(k),ph=P(n).phone;
+   let d=ph.replace(/\D/g,''); if(!ph.trim().startsWith('+')){if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='389'+d.slice(1)}
+   navigator.clipboard?.writeText(text).catch(()=>{});
+   location.href=`viber://chat?number=%2B${d}&draft=${encodeURIComponent(text)}`},
+ send:v=>{const [k,n]=v.split('|');wa(P(n).phone,list(k))},
+ remind:i=>{const r=rems()[i];if(confirm(remMsg(r)))wa(r.p.phone,remMsg(r))},
+ ics:calendar,
+ savetpl:()=>{for(const k in DEF)st.templates[k]=$(k).value;save()},
+ reset:()=>{st.templates={};save()},
+ import:importOld
+};
+function move(i,n){const p=st.data.people,j=i+n;if(p[j]){[p[i],p[j]]=[p[j],p[i]];edit=null;save()}}
+document.addEventListener('click',e=>{if(e.target.type==='date')try{e.target.showPicker()}catch{}
+  const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.i)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='cs')t.previousElementSibling.textContent='Cycle start: '+(t.value?fmt(t.value):'select');
+  if(t.id in DEF){ if(!ready)return alert('Still loading your data. Try again in a moment.'); st.templates[t.id]=t.value; S.setDoc(ref,st).catch(e=>alert('Not saved: '+e.message)) }
+  if(t.id==='q'){search=t.value;render()}
+  if(t.id==='ts'){T.s=t.value;render()} if(t.id==='te'){T.e=t.value;render()}
+  if(t.dataset.day){T.subs[t.dataset.day]=t.value;render()}});
+
+A.onAuthStateChanged(auth,u=>{ document.querySelector('header').hidden=true; unsub?.();st=empty();ready=false;edit=null;T={s:'',e:'',subs:{}};
+  if(!u){$('acc').innerHTML='';$('nav').innerHTML='';$('v').innerHTML='<h3>Sign in</h3><input id="em" type="email" placeholder="E-mail"><input id="pw" type="password" placeholder="Password">'+btn('login','Sign in','','');return}
+  $('acc').innerHTML=btn('out','Sign out');ref=S.doc(db,'users',u.uid);
+  unsub=S.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    if(snap.exists()){const e=empty(),x=snap.data();st={...e,...x,data:{...e.data,...x.data}}}
+    ready=snap.exists()||!snap.metadata.fromCache;
+    if(!document.activeElement?.matches('input,textarea,select'))render()
+  },e=>alert(e.message)) });
+</script></body></html>
