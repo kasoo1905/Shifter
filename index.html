@@ -1,197 +1,798 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shifter</title>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202020">
+<title>Notes</title>
 <style>
-:root{color-scheme:dark;--ac:#4ea8de;--el:#1e232b;--line:#262b34;--mute:#9aa4b2}
+:root{--bg:#202020;--bar:#2b2b2b;--card:#000;--tx:#e6e6e6;--mute:#8a8a8a;--ac:#7fcdc4;--line:#3a3a3a;--hit:#4a4320}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:720px;background:#14171c;color:#eceff4;font:700 17px/1.3 Roboto,system-ui,sans-serif;padding-bottom:80px}
-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#0d0f12;height:60px;padding:0 15px}
-h2{font-size:24px;margin:0}#acc button{width:auto;background:none;border:0;color:var(--mute);margin:0;padding:8px 0}
-main{padding:12px 15px}
-input,textarea,button,.pick{display:block;width:100%;margin:8px 0;padding:13px;font:700 17px Roboto,system-ui,sans-serif;color:#eceff4;background:var(--el);border:1px solid var(--line);border-radius:11px;outline:none}
-input{font-size:18px}textarea{font-size:19px;line-height:1.3;field-sizing:content;min-height:90px}
-input:focus,textarea:focus{border-color:var(--ac)}button{cursor:pointer}
-.pick{position:relative;text-align:center}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
-label.c{display:block;margin:12px 6px}label.r{display:inline-block;margin:6px 12px 6px 6px;font-weight:700}
-label input{display:inline;width:19px;height:19px;margin:0 8px 0 0;padding:0;vertical-align:-3px;accent-color:var(--ac)}
-select{width:100%;padding:12px;font:inherit;color:inherit;background:var(--el);border:1px solid var(--line);border-radius:8px}
-.s{display:inline-block;width:auto;color:var(--ac);background:#1b3348;border:0;border-radius:8px;padding:10px 13px;margin:6px 6px 0 0}
-h3{color:var(--ac);font-size:18px;margin:18px 0 8px}
-.d{border-top:1px solid var(--line);padding:12px 0}
-.p{background:var(--el);border:1px solid var(--line);border-radius:11px;padding:12px;margin:12px 0;white-space:pre-wrap}
-.row{margin:0 -15px;padding:12px 15px;border-bottom:1px solid var(--line);white-space:pre-wrap;font-size:18.5px;font-weight:400;line-height:21px}
-.row.t{background:#2a2510}.month{margin:0 -15px;padding:13px 15px;background:#182232;color:var(--ac);font-size:19px}
-.m{color:var(--mute);white-space:pre-wrap;font-size:15.5px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#16191f;border-top:1px solid var(--line)}
-nav:empty{display:none}
-nav button{border:0;border-radius:0;background:none;margin:0;padding:17px 0;font-size:16px;font-weight:400;color:var(--mute)}nav .on{color:var(--ac);font-weight:700}
-body{padding-bottom:96px}
-nav{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;font-size:12.5px}
-nav svg{width:60px;height:30px;padding:4px 19px;border-radius:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav .on svg{background:#1b3348}
-button:active{transform:scale(.98)}button:focus-visible{outline:2px solid var(--ac)}
-.p,input,textarea,button,.pick{border-radius:14px}.s{border-radius:18px}
-header{position:static;background:none;flex-direction:column;justify-content:center;gap:4px;height:auto;margin:0 15px;padding:20px 0 8px;border-top:1px solid var(--line)}
-header[hidden]{display:none}main{padding-top:calc(12px + env(safe-area-inset-top))}
-.row.a{background:#1d2a39}.row.t{background:#3a3212}
-.dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;white-space:normal;font-weight:700}
-.dt{background:#4ea8de;color:#0d0f12;border-radius:999px;padding:5px 14px;font-size:19px;font-variant-numeric:tabular-nums}
-.dn{border:1.5px solid #4ea8de;color:#9fd4f5;border-radius:999px;padding:3.5px 13px;font-size:17px}
-.sot{background:#f0b400;color:#000;border-radius:999px;padding:5px 12px;font-size:15px}
-.row.t .dt{background:#f0b400}.row.t .dn{border-color:#f0b400;color:#ffd666}
-.s[data-a="send"]{display:block;width:100%;margin:8px 0;padding:14px}
-.s[data-a="viber"]{display:block;width:100%;margin:8px 0;padding:14px}
-</style></head><body><main id="v">Loading…</main><header hidden><span id="acc"></span></header><nav id="nav"></nav>
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+#app{max-width:none;margin:0;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{padding:10px 12px 6px;background:var(--bg)}
+.top{display:flex;align-items:center;gap:8px;min-height:40px}
+.top h1{flex:1;margin:0;font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{font-size:20px;padding:6px 10px;border-radius:8px}
+.ib:hover{background:var(--bar)}
+.sb{width:100%;margin-top:6px;padding:10px 12px;background:var(--bar);border:1px solid var(--line);border-radius:10px;outline:none}
+.sb:focus{border-color:var(--ac)}
+#list{flex:1;overflow:auto;padding:8px 12px 90px}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid #b8860b;border-radius:6px;padding:14px;margin-bottom:8px}
+.card .t{flex:1;font-size:18px;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.card .d{color:var(--mute);font-size:14px}
+.card.f{border-left-color:var(--line)}
+.card .em{font-size:24px}
+.badge{background:#5a5200;color:#fff;border-radius:999px;min-width:40px;text-align:center;padding:4px 12px;font-weight:700}
+.empty{color:var(--mute);text-align:center;padding:48px 16px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:12px 0;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px}
+nav button.on{color:var(--ac)}
+.fab{position:absolute;right:14px;bottom:14px;width:60px;height:60px;border-radius:18px;background:var(--ac);color:#102;font-size:32px;box-shadow:0 4px 12px #0008}
+.sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet div{width:100%;max-width:720px;background:var(--bar);padding:12px 12px calc(16px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;display:flex;flex-direction:column;gap:6px}
+.sheet button{padding:14px;text-align:left;font-size:18px;border-radius:10px;background:var(--bg)}
+.auth{margin:auto;width:100%;max-width:360px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.auth h1{margin:0 0 8px;font-size:32px}
+.auth input{padding:12px;background:var(--bar);border:1px solid var(--line);border-radius:10px;outline:none}
+.auth input:focus{border-color:var(--ac)}
+.auth button{padding:12px;border-radius:10px;background:var(--bar);border:1px solid var(--line)}
+.auth .pri{background:var(--ac);color:#102;border:0;font-weight:700}
+.auth .lnk{background:none;border:0;color:var(--mute)}
+#msg{margin:0;min-height:20px;color:#f08a7a;font-size:14px}
+#msg.ok{color:var(--ac)}
+.ed{flex:1;overflow:auto;padding:4px 12px 24px;display:flex;flex-direction:column;gap:8px}
+.ed .ti{font-size:22px;font-weight:600;padding:8px 2px;background:none;border:0;border-bottom:1px solid var(--line);outline:none;width:100%}
+.ed select{padding:8px;background:var(--bar);border:1px solid var(--line);border-radius:8px;max-width:100%}
+.ed textarea{flex:1;min-height:55vh;resize:none;background:none;border:0;outline:none;font-size:17px;line-height:1.5;padding:4px 2px}
+.row{display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:6px}
+.row.hit{background:var(--hit)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.row .iti{flex:1;background:none;border:0;border-bottom:1px solid var(--line);outline:none;padding:8px 2px;font-size:17px}
+.row .iti.done{text-decoration:line-through;color:var(--mute)}
+.addi{align-self:flex-start;color:var(--ac);padding:8px 4px}
+.fbar{display:flex;gap:4px;align-items:center;margin-top:6px}
+.fbar .sb{margin:0;flex:1}
+#fc{color:var(--mute);min-width:36px;text-align:center;font-size:13px}
+.menu{padding:12px;display:flex;flex-direction:column;gap:10px}
+.menu p{color:var(--mute);margin:0 0 4px;word-break:break-all}
+.menu button{padding:14px;text-align:left;background:var(--bar);border-radius:10px}
+.backbtn{padding:8px 14px;border:1px solid var(--ac);color:var(--ac);border-radius:10px;font-weight:600;white-space:nowrap}
+.ebtn{padding:8px 12px;border-radius:10px;background:var(--bar);border:1px solid var(--line);white-space:nowrap}
+.ebtn.on{background:var(--ac);color:#102;border-color:var(--ac);font-weight:700}
+.menu .lang{display:flex;gap:8px;align-items:center;padding:14px;background:var(--bar);border-radius:10px}
+.menu select,.auth select{padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.ed [readonly]{caret-color:transparent}
+.view{flex:1;min-height:55vh;font-size:17px;line-height:1.5;white-space:pre-wrap;word-break:break-word;padding:4px 2px}
+mark{background:#6b5d1a;color:inherit;border-radius:3px}
+mark.cur{background:#f0b400;color:#000}
+.auth{overflow:auto;max-height:100%}
+.hb{padding:8px 10px;min-width:78px;text-align:center;border:1px solid var(--c);color:var(--c);border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap;background:none}
+.hb.back{--c:var(--ac)}
+.hb.edit{--c:#7aa7ff}
+.hb.del{--c:#f08a7a}
+.hb.edit.on{background:#7aa7ff;color:#102}
+.top h1.sm{font-size:18px}
+.sp{flex:1}
+h1.ft{margin:8px 2px 2px;font-size:22px;font-weight:600}
+.card.cur{outline:2px solid var(--ac)}
+.card.rename{border-color:#7aa7ff}
+.card.delete{border-color:#f08a7a}
+.hint{padding:8px 4px 12px;font-size:14px}
+.hint.rename{color:#7aa7ff}
+.hint.delete{color:#f08a7a}
+.hb.del.on{background:#f08a7a;color:#102}
+#lc{color:var(--mute);min-width:36px;text-align:center;font-size:13px}
+.sortbar{width:100%;margin-top:8px;padding:8px;background:#2f2f2f;border:1px solid var(--line);border-radius:8px;text-align:center;font-weight:600}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.dlg{background:var(--bar);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:420px}
+.dlg p{margin:0 0 12px;font-size:17px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.dinp{width:100%;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;outline:none;margin-bottom:12px}
+.dbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dbtns button{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.dbtns .pri{background:var(--ac);color:#102;border-color:var(--ac);font-weight:700}
+.dbtns .dng{background:#f08a7a;color:#102;border-color:#f08a7a;font-weight:700}
+.selbar{display:none;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.selcount{flex:1;text-align:center;color:var(--mute)}
+.card.sel{background:#2a0f0b;border-color:#f08a7a;outline:2px solid #f08a7a}
+.chk{font-size:24px;color:#f08a7a}
+.hb:disabled{opacity:.4}
+.tw{flex:1;min-width:0}
+.tw .t{flex:none}
+.sub{color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
+.lwrap{flex:1;position:relative;min-height:0;display:flex;flex-direction:column}
+#list{min-height:0}
+.ctl{padding:6px 12px 8px;border-top:1px solid var(--line);background:var(--bg)}
+.ctl.last{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.ctl .fbar{margin-top:0}
+.acts{display:flex;gap:8px;margin-top:8px}
+.acts .hb{flex:1;min-width:0;padding:10px 6px}
+:root{--k:1}
+.view,.ed textarea,.row .iti{font-size:calc(17px * var(--k))}
+.ed .ti{font-size:calc(22px * var(--k))}
+.card .t{font-size:calc(18px * var(--k))}
+.fsz{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--bar);border-radius:10px}
+.fsz span{flex:1}
+.fsz button{min-width:56px;text-align:center;padding:8px 16px}
+.fsz button.on{background:var(--ac);color:#102}
+.ed select{width:100%}
+.menu .tog.on{background:var(--ac);color:#102;font-weight:700}
+.cover{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center}
+.cbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.cbox p{margin:0;color:var(--mute)}
+.clock{font-size:56px}
+.cbox .hb{min-width:180px;padding:12px}
+.cbox .lnk{color:var(--mute);padding:8px}
+#app{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
 <script type="module">
-/* ===== Firebase ayarlarını buraya yapıştır ===== */
-const config = {
-  apiKey: "AIzaSyC95qg6GiPEDU-qOzy4khGjQmkeqJ0MT2k",
-  authDomain: "shifter-1eb67.firebaseapp.com",
-  projectId: "shifter-1eb67",
-  storageBucket: "shifter-1eb67.firebasestorage.app",
-  messagingSenderId: "476040868288",
-  appId: "1:476040868288:web:8b34a77576c14914c1d825"
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== 1) Firebase yapılandırmanı buraya yapıştır ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCSe-h7C78c91m-5zwXaFaHj_1tdsIQaKQ",
+  authDomain: "guidenotes-fb0ae.firebaseapp.com",
+  projectId: "guidenotes-fb0ae",
+  storageBucket: "guidenotes-fb0ae.firebasestorage.app",
+  messagingSenderId: "454501130293",
+  appId: "1:454501130293:web:ccc6c61cf3bc010d29917c"
 };
-/* ================================================ */
-const F='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
-const {initializeApp}=await import(F+'app.js');
-const A=await import(F+'auth.js'), S=await import(F+'firestore.js');
-if(config.apiKey==='BURAYA'){document.getElementById('v').textContent='Önce index.html içine Firebase ayarlarını yapıştır.';throw Error('config')}
-const app=initializeApp(config), auth=A.getAuth(app);
-const db=S.initializeFirestore(app,{localCache:S.persistentLocalCache()});
+/* ====================================================== */
 
-const DEF={rem:"Selam Alejkum {EMRI}, të ta përkujtoj se nesër {DATA} je {NDRIMI}, shifmi",
-msg:"Selam Alejkum, të të informoj se prej {FILLIMI} deri {MBARIMI} jam ne tur, për mu kan me shku:\n{DATA} {NDRIMI} do te jet {EMRI}",
-mk_msg:"Zdravo {SUPERVISOR}, da te izvestam deka od {FILLIMI} do {MBARIMI} ke bidam na tura, mesto mene ke bidat:\n{DATA} {NDRIMI} ke bide {EMRI}"};
-DEF.dir_msg=DEF.mk_msg.replace('{SUPERVISOR}','{DIRECTOR}');
-const DAYS=["E diel","E hënë","E martë","E mërkurë","E enjte","E premte","E shtunë"], HOUR=14;
-const empty=()=>({data:{me:'',boss:'',director:'',people:[],tours:[]},templates:{},sent:[]});
-let st=empty(), ref, unsub, ready=false, tab=0, edit=null, T={s:'',e:'',subs:{}};
-const $=id=>document.getElementById(id);
-const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const iso=d=>d.toISOString().slice(0,10), num=s=>Date.parse(s)/864e5;
-const today=()=>{const n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))};
-const add=(s,n)=>iso(new Date((num(s)+n)*864e5));
-const fmt=s=>s.split('-').reverse().join('.'), day=s=>DAYS[new Date(s).getUTCDay()];
-const P=n=>st.data.people.find(p=>p.name===n);
-function shift(p,d){ if(!p?.cycleStart)return null; const m=((num(d)-num(p.cycleStart)+p.startShift)%4+4)%4; return m<2?m:null }
-const sn=(s,mk)=>mk?(s?'III Smena':'I Smena'):(s?'Ndrimi III':'Ndrimi I');
-const tpl=k=>st.templates[k]??DEF[k];
-const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
-function wa(phone,text){ let d=phone.replace(/\D/g,''); if(!phone.trim().startsWith('+')){ if(d.startsWith('00'))d=d.slice(2); else if(d.startsWith('0'))d='389'+d.slice(1) }
-  window.open(`https://wa.me/${d}?text=${encodeURIComponent(text)}`,'_blank') }
-function msgName(n,mk){ const k=n.trim().toLowerCase(), m=mk?{taip:'Taip',alush:'Alush',xhemo:'Dzemo'}:{taip:"Taip'i",alush:"Alush'i",xhemo:"Xhem'a"};
-  return m[k]||(mk||n.includes("'")?n.trim():n.trim()+"'i") }
-function list(key){ const mk=key!=='msg', me=P(st.data.me), raw=tpl(key).split(/\r?\n/), head=raw.shift();
-  const line=(raw.join('\n')||'{DATA} {NDRIMI}: {EMRI}').replace(/\{EMRI\}['’]i/g,'{EMRI}');
-  const who=key==='mk_msg'?st.data.boss:key==='dir_msg'?st.data.director:'';
-  return [fill(who?head.replace(/^Zdravo\s*,/,'Zdravo '+who+','):head,{FILLIMI:fmt(T.s),MBARIMI:fmt(T.e),SUPERVISOR:st.data.boss,DIRECTOR:st.data.director}), ...Object.keys(T.subs).sort().filter(d=>d>=T.s&&d<=T.e&&shift(me,d)!==null&&T.subs[d])
-    .map(d=>fill(line,{DATA_FULL:fmt(d),DATA:fmt(d).slice(0,5),NDRIMI:sn(shift(me,d),mk),EMRI:msgName(T.subs[d],mk)}))].join('\n') }
-const rems=()=>{const me=P(st.data.me); return st.data.tours.flatMap(t=>Object.entries(t.subs))
-  .map(([d,n])=>({d,p:P(n),s:shift(me,d)})).filter(r=>r.p&&r.s!==null&&r.d>today()).sort((a,b)=>a.d.localeCompare(b.d))};
-const remMsg=r=>fill(tpl('rem'),{EMRI:r.p.name,DATA:fmt(r.d),NDRIMI:sn(r.s)});
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = initializeFirestore(fb, {localCache: persistentLocalCache()});
 
-function save(){ if(!ready)return alert('Still loading your data. Try again in a moment.');
-  S.setDoc(ref,st).catch(e=>alert('Not saved: '+e.message)); render() }
-function calendar(){ const z=s=>s.replace(/-/g,''), x=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
-  const ev=rems().map(r=>`BEGIN:VEVENT\r\nUID:${r.d}@shifter\r\nDTSTAMP:${z(today())}T000000Z\r\nDTSTART:${z(add(r.d,-1))}T${HOUR}0000\r\nDURATION:PT15M\r\nSUMMARY:${x('Dërgo mesazh: '+r.p.name)}\r\nDESCRIPTION:${x(remMsg(r))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Shifter\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\n`).join('');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Shifter//EN\r\n${ev}END:VCALENDAR\r\n`],{type:'text/calendar'})); a.download='shifter.ics'; a.click() }
-
-async function importOld(){ const email=prompt('Old account e-mail'), password=email&&prompt('Old account password'); if(!password)return;
-  const U='https://bqznjgazioymymntrrgt.supabase.co', K='sb_publishable_IWAGVq6wt2jsazHd4DYwYQ_EXtKtAfc';
-  try{ const h={apikey:K,'Content-Type':'application/json'};
-    const l=await (await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:h,body:JSON.stringify({email,password})})).json();
-    if(!l.access_token)throw Error('Sign in failed');
-    const res=await fetch(U+'/rest/v1/shifter_states?select=data,templates,sent&user_id=eq.'+l.user.id,{headers:{...h,Authorization:'Bearer '+l.access_token}});
-    const [row]=await res.json(); if(!row)throw Error('No data in the old account');
-    if(!confirm('Replace the data here with the old account data?'))return;
-    const e=empty(); st={data:{...e.data,...row.data},templates:row.templates||{},sent:row.sent||[]}; save();
-  }catch(e){alert(e.message)} }
-
-const pick=(id,l,v)=>`<label class="pick"><span data-l="${l}">${l}${v?fmt(v):'select'}</span><input type="date" id="${id}" value="${v||''}"></label>`;
-const btn=(a,t,i='',c='s')=>`<button class="${c}" data-a="${a}" data-i="${esc(i)}">${t}</button>`;
-let search='';
-const views=[
-()=>{ const MON=['Janar','Shkurt','Mars','Prill','Maj','Qershor','Korrik','Gusht','Shtator','Tetor','Nëntor','Dhjetor'];
-  let h=`<label class="pick"><span>🔍 ${search?fmt(search):'Search by date'}</span><input type="date" id="q" value="${search}"></label>`, from=search||today(), last='';
-  for(let i=0;i<(search?14:400);i++){const d=add(from,i);
-    if(d.slice(0,7)!==last){last=d.slice(0,7);h+=`<div class="month">${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}</div>`}
-    const who=[0,1].flatMap(s=>st.data.people.filter(p=>p.name!==st.data.boss&&p.name!==st.data.director&&shift(p,d)===s).map(p=>`   <b>${esc(p.name)}</b>      ${sn(s)}`));
-    h+=`<div class="row ${num(d)%2?'a':''} ${d===today()?'t':''}"><div class="dh"><span class="dt">${fmt(d)}</span><span class="dn">${day(d)}</span>${d===today()?'<span class="sot">sot</span>':''}</div>${who.join('\n')||'   —'}</div>`} return h },
-()=>{ const me=P(st.data.me); if(!me)return 'First select yourself in People ("This is me").';
-  const others=st.data.people.filter(p=>![st.data.me,st.data.boss,st.data.director].includes(p.name));
-  let h=pick('ts','Start: ',T.s)+pick('te','End: ',T.e);
-  if(T.s&&T.e>=T.s){ for(let d=T.s,i=0;d<=T.e&&i<120;d=add(d,1),i++) if(shift(me,d)!==null)
-      h+=`<div>${fmt(d)} ${day(d)} – ${sn(shift(me,d))}<select data-day="${d}"><option value="">—</option>${others.map(p=>`<option ${T.subs[d]===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
-    h+=btn('savetour','Save tour','','')+`<h3>List for colleagues</h3><div class="m">${esc(list('msg'))}</div>`+others.map(p=>btn('send','Send to '+esc(p.name),'msg|'+p.name)).join('');
-    for(const [k,n,l] of [['mk_msg',st.data.boss,'Supervisor'],['dir_msg',st.data.director,'Director']]) if(P(n))
-      h+=`<h3>${l} message</h3><div class="m">${esc(list(k))}</div>`+btn('viber','Send to '+esc(n),k+'|'+n) }
-  h+='<h3>Saved tours</h3>'+st.data.tours.map((t,i)=>`<div class="d">${fmt(t.start)} – ${fmt(t.end)} ${btn('open','Open',i)}${btn('deltour','Delete',i)}</div>`).join('');
-  return h+'<h3>Reminders (14:00, day before)</h3>'+rems().map((r,i)=>`<div class="d">${fmt(add(r.d,-1))} → ${esc(r.p.name)}, ${sn(r.s)} ${btn('remind','Send',i)}</div>`).join('')+btn('ics','Add reminders to phone calendar','','') },
-()=>{ const p=edit===null?{}:st.data.people[edit], is=k=>p.name&&st.data[k]===p.name?'checked':'';
-  return `<input id="n" placeholder="Name" value="${esc(p.name)}"><input id="ph" type="tel" placeholder="WhatsApp (+389…)" value="${esc(p.phone)}">`+
-  (navigator.contacts?btn('contact','Pick from contacts','',''):'')+
-  pick('cs','Cycle start: ',p.cycleStart)+`<div>On that day:</div><label class="r"><input type="radio" name="sh" value="0" ${p.startShift===1?'':'checked'}>Ndrimi I</label><label class="r"><input type="radio" name="sh" value="1" ${p.startShift===1?'checked':''}>Ndrimi III</label>
-  <label class="c"><input type="checkbox" id="me" ${is('me')}>This is me</label> <label class="c"><input type="checkbox" id="boss" ${is('boss')}>Supervisor</label> <label class="c"><input type="checkbox" id="director" ${is('director')}>Director</label>`+
-  btn('saveperson','Save','','')+st.data.people.map((q,i)=>`<div class="p">${esc(q.name)}\n${esc(q.phone)}${q.cycleStart?`\nCycle: ${fmt(q.cycleStart)} ${sn(q.startShift)}`:''}\n${btn('up','▲',i)}${btn('down','▼',i)}${btn('edit','Edit',i)}${btn('del','Delete',i)}</div>`).join('') },
-()=>'<p class="m">Tags: {EMRI} {DATA} {DATA_FULL} {NDRIMI} {FILLIMI} {MBARIMI} {SUPERVISOR} {DIRECTOR}</p>'+[['rem','Reminder'],['msg','Colleagues list'],['mk_msg','Supervisor'],['dir_msg','Director']]
-  .map(([k,l])=>`<h3>${l}</h3><textarea rows="4" id="${k}">${esc(tpl(k))}</textarea>`).join('')+'<p class="m">Changes are saved automatically.</p>'
-];
-function render(){ if(!auth.currentUser)return;
-  $('v').innerHTML=views[tab]();
-  document.querySelector('header').hidden=tab!==3;
-  $('nav').innerHTML=['<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Shifts','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Tour','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.6M18 14.8c2.2.7 3.5 2.4 3.5 5.2"/></svg>People','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1zM8 9h8M8 13h5"/></svg>Messages'].map((n,i)=>btn('tab',n,i,i===tab?'on':'')).join('') }
-
-const act={
- tab:i=>{tab=+i;edit=null;render()},
- out:()=>confirm('Sign out?')&&A.signOut(auth),
- login:()=>A.signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(e=>alert(e.message)),
- signup:()=>A.createUserWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(e=>alert(e.message)),
- reset_pw:()=>{const m=$('em').value.trim();if(!m)return alert('Enter your email.');A.sendPasswordResetEmail(auth,m).then(()=>alert('Reset link sent to your email.')).catch(e=>alert(e.message))},
- google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>alert(e.message)),
- contact:async()=>{const [c]=await navigator.contacts.select(['name','tel']);if(c){$('n').value||=c.name?.[0]||'';$('ph').value=c.tel?.[0]||''}},
- saveperson:()=>{const d=st.data,name=$('n').value.trim(),phone=$('ph').value.trim(),cycleStart=$('cs').value;
-   const flags=['me','boss','director'].map(k=>[k,$(k).checked]);
-   if(!name||!phone||(!cycleStart&&!$('boss').checked&&!$('director').checked))return alert('Enter name, phone and cycle start date');
-   const i=edit??d.people.findIndex(p=>p.name===name), old=d.people[i]?.name??name, p={name,phone,cycleStart,startShift:+document.querySelector('[name=sh]:checked').value};
-   if(i<0)d.people.push(p);else d.people[i]=p;
-   for(const [k,on] of flags){if(d[k]===old)d[k]='';if(on)d[k]=name}
-   if(old!==name)d.tours.forEach(t=>Object.keys(t.subs).forEach(x=>{if(t.subs[x]===old)t.subs[x]=name}));
-   edit=null;save()},
- edit:i=>{edit=+i;render();scrollTo(0,0)},
- del:i=>{const n=st.data.people[i].name;if(!confirm('Delete '+n+'?'))return;st.data.people.splice(i,1);['me','boss','director'].forEach(k=>{if(st.data[k]===n)st.data[k]=''});edit=null;save()},
- up:i=>move(+i,-1), down:i=>move(+i,1),
- savetour:()=>{const me=P(st.data.me),subs=Object.fromEntries(Object.entries(T.subs).filter(([d,n])=>n&&d>=T.s&&d<=T.e&&shift(me,d)!==null));
-   st.data.tours=st.data.tours.filter(t=>t.start!==T.s||t.end!==T.e).concat({start:T.s,end:T.e,subs});save()},
- open:i=>{const t=st.data.tours[i];T={s:t.start,e:t.end,subs:{...t.subs}};render();scrollTo(0,0)},
- deltour:i=>{if(confirm('Delete tour?')){st.data.tours.splice(i,1);save()}},
- viber:v=>{const [k,n]=v.split('|'),text=list(k),ph=P(n).phone;
-   let d=ph.replace(/\D/g,''); if(!ph.trim().startsWith('+')){if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='389'+d.slice(1)}
-   navigator.clipboard?.writeText(text).catch(()=>{});
-   location.href=`viber://chat?number=%2B${d}&draft=${encodeURIComponent(text)}`},
- send:v=>{const [k,n]=v.split('|');wa(P(n).phone,list(k))},
- remind:i=>{const r=rems()[i];if(confirm(remMsg(r)))wa(r.p.phone,remMsg(r))},
- ics:calendar,
- savetpl:()=>{for(const k in DEF)st.templates[k]=$(k).value;save()},
- reset:()=>{st.templates={};save()},
- import:importOld
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FM = {'İ':'i','I':'i','ı':'i','Ş':'s','ş':'s','Ğ':'g','ğ':'g','Ü':'u','ü':'u','Ö':'o','ö':'o','Ç':'c','ç':'c'};
+const fold = s => String(s ?? '').replace(/[İIıŞşĞğÜüÖöÇç]/g, c => FM[c]).toLowerCase();
+const L = {
+  en:{_name:'English',app:'Notes',email:'Email',password:'Password',signIn:'Sign in',signUp:'Create account',forgot:'Forgot password',resetSent:'Reset link sent to your email.',errCred:'Wrong email or password.',errExists:'This email is already registered.',errWeak:'Password must be at least 6 characters.',errEmail:'Invalid email address.',errNoPw:'Enter your password.',errNoEmail:'Enter your email.',errMany:'Too many attempts. Wait a moment.',errNet:'No internet connection.',errGeneric:'Something went wrong: ',untitled:'(empty note)',notes:'Notes',folders:'Folders',menu:'Menu',noFolder:'No folder',folder:'Folder',searchFolders:'Search folders or notes',search:'Search',noMatchNote:'No matching notes.',noNotes:'No notes yet. Tap + to add one.',folderEmpty:'This folder is empty.',noMatchFolder:'No matching folders or notes.',noFolders:'No folders yet. Tap + to create one.',backup:'Backup (download .json)',restore:'Restore (.json / .txt)',signOut:'Sign out',language:'Language',newNote:'New note',newList:'New checklist',cancel:'Cancel',checklist:'Checklist',note:'Note',findInNote:'Search in this note',title:'Title',writeNote:'Write a note...',item:'Item',addItem:'Add item',results:'results',edit:'Edit',done:'Done',delete:'Delete',back:'Back',confirmDelNote:'Delete this note?',folderName:'Folder name:',folderEmoji:'Emoji (optional):',confirmDelFolder:'Delete folder "{n}"?',folderHasNotes:'This folder has {n} notes.\nOK = delete the notes too\nCancel = move the notes to "No folder"',importDone:'{n} notes and {f} folders imported.',importBad:'Unreadable files (unsupported format): ',importFail:'Import failed: ',saveFail:'Could not save: '},
 };
-function move(i,n){const p=st.data.people,j=i+n;if(p[j]){[p[i],p[j]]=[p[j],p[i]];edit=null;save()}}
-document.addEventListener('click',e=>{if(e.target.type==='date')try{e.target.showPicker()}catch{}
-  const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.i)});
-document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='cs')t.previousElementSibling.textContent='Cycle start: '+(t.value?fmt(t.value):'select');
-  if(t.id in DEF){ if(!ready)return alert('Still loading your data. Try again in a moment.'); st.templates[t.id]=t.value; S.setDoc(ref,st).catch(e=>alert('Not saved: '+e.message)) }
-  if(t.id==='q'){search=t.value;render()}
-  if(t.id==='ts'){T.s=t.value;render()} if(t.id==='te'){T.e=t.value;render()}
-  if(t.dataset.day){T.subs[t.dataset.day]=t.value;render()}});
+let lang = 'en';
+document.documentElement.lang = lang;
+const T = k => (L[lang] && L[lang][k]) ?? L.en[k] ?? k;
+const errKeys = {'auth/invalid-credential':'errCred','auth/invalid-login-credentials':'errCred','auth/email-already-in-use':'errExists','auth/weak-password':'errWeak','auth/invalid-email':'errEmail','auth/missing-password':'errNoPw','auth/missing-email':'errNoEmail','auth/too-many-requests':'errMany','auth/network-request-failed':'errNet'};
 
-A.onAuthStateChanged(auth,u=>{ document.querySelector('header').hidden=true; unsub?.();st=empty();ready=false;edit=null;T={s:'',e:'',subs:{}};
-  if(!u){$('acc').innerHTML='';$('nav').innerHTML='';$('v').innerHTML='<h3>Sign in</h3><input id="em" type="email" placeholder="E-mail"><input id="pw" type="password" placeholder="Password">'+btn('login','Sign in','','');return}
-  $('acc').innerHTML=btn('out','Sign out');ref=S.doc(db,'users',u.uid);
-  unsub=S.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-    if(snap.exists()){const e=empty(),x=snap.data();st={...e,...x,data:{...e.data,...x.data}}}
-    ready=snap.exists()||!snap.metadata.fromCache;
-    if(!document.activeElement?.matches('input,textarea,select'))render()
-  },e=>alert(e.message)) });
-</script></body></html>
+let user = null, notes = [], folders = [], trashNotes = [], trashFolders = [], unsubs = [];
+let view = {n:'notes'}, q = '', ed = null, prev = null, saveT = null;
+let fm = [], fi = -1, fq = '', lcur = -1, fmode = '', selOn = false, editMode = false;
+const sel = new Set();
+let fsz = 'm'; try { fsz = localStorage.getItem('fsz') || 'm'; } catch (_) {}
+const KS = {m:1, l:1.22, x:1.5};
+if (!KS[fsz]) fsz = 'm';
+document.documentElement.style.setProperty('--k', KS[fsz] || 1);
+
+/* ---------- Giriş ---------- */
+onAuthStateChanged(auth, u => {
+  unsubs.forEach(f => f()); unsubs = [];
+  user = u; notes = []; folders = []; trashNotes = []; trashFolders = [];
+  if (!u) { authView(); return; }
+  view = {n:'notes'}; q = '';
+  const base = ['users', u.uid];
+  unsubs.push(onSnapshot(collection(db, ...base, 'notes'), s => { const all = s.docs.map(d => ({id:d.id, ...d.data()})); notes = all.filter(n => !n.deleted); trashNotes = all.filter(n => n.deleted); refresh(); }));
+  unsubs.push(onSnapshot(collection(db, ...base, 'folders'), s => { const all = s.docs.map(d => ({id:d.id, ...d.data()})); folders = all.filter(f => !f.deleted); trashFolders = all.filter(f => f.deleted); refresh(); }));
+  render();
+});
+
+function authView() {
+  app.className = '';
+  app.innerHTML = `<div class="auth"><h1>${T('app')}</h1>
+    <input id="em" type="email" placeholder="${T('email')}" autocomplete="email">
+    <input id="pw" type="password" placeholder="${T('password')}" autocomplete="current-password">
+    <button class="pri" data-a="login">${T('signIn')}</button>
+    <button data-a="signup">${T('signUp')}</button>
+    <button class="lnk" data-a="reset">${T('forgot')}</button>
+    <p id="msg"></p></div>`;
+}
+function msg(t, ok) { const m = $('#msg'); if (m) { m.textContent = t; m.className = ok ? 'ok' : ''; } }
+async function authDo(kind) {
+  const em = $('#em').value.trim(), pw = $('#pw').value;
+  try {
+    if (kind === 'login') await signInWithEmailAndPassword(auth, em, pw);
+    else if (kind === 'signup') await createUserWithEmailAndPassword(auth, em, pw);
+    else { await sendPasswordResetEmail(auth, em); msg(T('resetSent'), true); }
+  } catch (e) { msg(errKeys[e.code] ? T(errKeys[e.code]) : T('errGeneric') + e.code); }
+}
+
+/* ---------- Yardımcılar ---------- */
+const ntitle = n => n.title || (n.text || '').split('\n')[0] || (n.items && n.items[0] && n.items[0].t) || T('untitled');
+const nbody = n => fold((n.title||'') + ' ' + (n.text||'') + ' ' + (n.items||[]).map(i => i.t).join(' '));
+const fdate = ms => new Date(ms || 0).toLocaleDateString(lang, {day:'numeric', month:'short'});
+const byTime = (a, b) => (b.updated || 0) - (a.updated || 0);
+const match = n => !q || nbody(n).includes(fold(q));
+const col = name => collection(db, 'users', user.uid, name);
+const sameF = n => view.f === 'none' ? !n.folderId : n.folderId === view.f;
+
+/* ---------- Ekranlar ---------- */
+const SORT_LABELS = {modified:'Sort by modified time', created:'Sort by created time', alpha:'Sort alphabetically'};
+const sorts = {notes:'modified', folders:'modified'};
+try { Object.assign(sorts, JSON.parse(localStorage.getItem('sorts') || '{}')); } catch (_) {}
+const sortKind = () => view.n === 'folders' ? 'folders' : 'notes';
+const sortBar = () => `<button class="sortbar" data-a="sort">${SORT_LABELS[sorts[sortKind()]] || SORT_LABELS.modified} ▼</button>`;
+function sortList(list, kind, nameOf) {
+  const k = sorts[kind];
+  const t = x => fold(String(nameOf(x)).replace(/^[^\p{L}\p{N}]+/u, ''));
+  return list.slice().sort(k === 'alpha' ? (a, b) => t(a).localeCompare(t(b))
+    : k === 'created' ? (a, b) => (b.created || b.updated || 0) - (a.created || a.updated || 0) : byTime);
+}
+const hl = text => {
+  text = String(text ?? ''); const k = fold(q);
+  if (!k) return esc(text);
+  const f = fold(text); let out = '', last = 0, p = 0;
+  while ((p = f.indexOf(k, p)) > -1) { out += esc(text.slice(last, p)) + '<mark>' + esc(text.slice(p, p + k.length)) + '</mark>'; last = p + k.length; p = last; }
+  return out + esc(text.slice(last));
+};
+const searchBar = ph => `<div class="fbar"><input class="sb" id="q" type="search" placeholder="${ph}" value="${esc(q)}"><span id="lc"></span><button class="ib" data-a="lprev">▲</button><button class="ib" data-a="lnext">▼</button></div>`;
+function markCur(cs, noScroll) {
+  cs = cs || document.querySelectorAll('#list .card');
+  cs.forEach((c, i) => c.classList.toggle('cur', i === lcur));
+  const lc = $('#lc'); if (lc) lc.textContent = q ? (cs.length ? (lcur >= 0 ? (lcur + 1) + '/' : '') + cs.length : '0') : '';
+  if (!noScroll && lcur >= 0 && cs[lcur]) scrollToEl(cs[lcur], $('#list'));
+}
+function listNav(d) {
+  const cs = document.querySelectorAll('#list .card'); if (!cs.length || !q) return;
+  lcur = (lcur + d + cs.length) % cs.length; markCur(cs);
+}
+function render() {
+  if (!user) { authView(); return; }
+  if (view.n === 'editor') { editorView(); return; }
+  app.className = 'v-list';
+  const v = view.n, fo = folders.find(f => f.id === view.f);
+  const hb = (a, cls, label, on) => `<button class="hb ${cls} ${on ? 'on' : ''}" data-a="${a}">${label}</button>`;
+  const delB = hb('selstart', 'del', selOn ? '✕ Cancel' : '🗑️ ' + T('delete'), selOn);
+  let title = '', acts = '';
+  if (v === 'folders') { title = T('folders'); acts = editMode ? hb('fm_rename', 'edit', fmode === 'rename' ? '✓ ' + T('done') : '✏️ ' + T('edit'), fmode === 'rename') + delB : ''; }
+  else if (v === 'notes') { title = T('notes'); acts = editMode ? hb('nm_edit', 'edit', fmode === 'edit' ? '✓ ' + T('done') : '✏️ ' + T('edit'), fmode === 'edit') + delB : ''; }
+  else if (v === 'folder') {
+    title = view.f === 'none' ? T('noFolder') : (fo ? esc((fo.emoji || '📁') + ' ' + fo.name) : T('folder'));
+    acts = hb('back', 'back', '← ' + T('back')) + (editMode ? (view.f !== 'none' && fo ? hb('editf', 'edit', '✏️ ' + T('edit')) : '') + delB : '');
+  } else if (v === 'trash') { title = 'Deleted items'; acts = hb('mback', 'back', '← ' + T('back')) + (editMode ? hb('tempty', 'del', '🗑️ Empty') : ''); }
+  else title = T('menu');
+  const lists = v !== 'menu' && v !== 'trash';
+  const search = lists ? searchBar(v === 'folders' ? T('searchFolders') : T('search')) : '';
+  const showFab = lists && !selOn;
+  app.innerHTML = `<header><h1 class="ft">${title}</h1>${lists ? sortBar() : ''}</header>
+    <div class="lwrap"><div id="list"></div>${showFab ? '<button class="fab" data-a="fab">+</button>' : ''}</div>
+    <div class="ctl">${search}${acts ? `<div class="acts">${acts}</div>` : ''}</div>
+    <div id="selbar" class="selbar"></div>
+    <nav>
+      <button data-a="tab" data-id="notes" class="${v === 'notes' ? 'on' : ''}"><span>📝</span>${T('notes')}</button>
+      <button data-a="tab" data-id="folders" class="${v === 'folders' || v === 'folder' ? 'on' : ''}"><span>📁</span>${T('folders')}</button>
+      <button data-a="tab" data-id="menu" class="${v === 'menu' || v === 'trash' ? 'on' : ''}"><span>☰</span>${T('menu')}</button>
+    </nav>`;
+  renderList();
+}
+function refresh() { if (view.n !== 'editor' && user) renderList(); }
+
+function noteCard(n) {
+  const sm = selOn && (view.n === 'folder' || view.n === 'notes'), on = sm && sel.has(n.id), em = !sm && fmode === 'edit' && view.n === 'notes';
+  return `<button class="card${on ? ' sel' : ''}${em ? ' rename' : ''}" data-a="${sm ? 'seltoggle' : em ? 'openedit' : 'openn'}" data-id="${n.id}">${sm ? `<span class="chk">${on ? '☑' : '☐'}</span>` : ''}<div class="t">${hl(ntitle(n))}</div><div class="d">${fdate(n.updated)}</div></button>`;
+}
+function renderList() {
+  const el = $('#list'); if (!el) return;
+  const v = view.n; let h = '';
+  if (v === 'notes') {
+    const l = sortList(notes.filter(match), 'notes', ntitle);
+    h = l.length ? l.map(noteCard).join('') : `<div class="empty">${q ? T('noMatchNote') : T('noNotes')}</div>`;
+  } else if (v === 'folder') {
+    const l = sortList(notes.filter(n => sameF(n) && match(n)), 'notes', ntitle);
+    h = l.length ? l.map(noteCard).join('') : `<div class="empty">${q ? T('noMatchNote') : T('folderEmpty')}</div>`;
+  } else if (v === 'folders') {
+    const ql = fold(q);
+    const cnt = id => notes.filter(n => (id === 'none' ? !n.folderId : n.folderId === id) && match(n)).length;
+    const rows = [];
+    const un = cnt('none');
+    if (un && (!q || fold(T('noFolder')).includes(ql) || un)) rows.push({id:'none', name:T('noFolder'), emoji:'🗂️', c:un});
+    sortList(folders, 'folders', f => f.name).forEach(f => {
+      const c = cnt(f.id);
+      if (!q || fold(f.name).includes(ql) || c) rows.push({...f, c: q ? c : notes.filter(n => n.folderId === f.id).length});
+    });
+    h = rows.length ? rows.map(f => `<button class="card f ${fmode}${selOn && sel.has(f.id) ? ' sel' : ''}" data-a="${selOn ? (f.id === 'none' ? 'noop' : 'seltoggle') : fmode ? (f.id === 'none' ? 'noop' : 'frename') : 'openf'}" data-id="${f.id}">${selOn && f.id !== 'none' ? `<span class="chk">${sel.has(f.id) ? '☑' : '☐'}</span>` : ''}<span class="em">${esc(f.emoji || '📁')}</span><div class="t">${hl(f.name)}</div><span class="badge">${f.c}</span></button>`).join('')
+      : `<div class="empty">${q ? T('noMatchFolder') : T('noFolders')}</div>`;
+  } else if (v === 'trash') {
+    const items = [...trashFolders.map(f => ({k:'f:' + f.id, kind:'folder', title:(f.emoji || '📁') + ' ' + f.name, d:f.deleted})),
+      ...trashNotes.map(n => ({k:'n:' + n.id, kind:'note', title:ntitle(n), d:n.deleted}))].sort((a, b) => b.d - a.d);
+    h = items.length
+      ? '<div class="hint rename">Tap to select. Restore puts items back. Delete forever cannot be undone.</div>' + items.map(i => `<button class="card${sel.has(i.k) ? ' sel' : ''}" data-a="seltoggle" data-id="${i.k}"><span class="chk">${sel.has(i.k) ? '☑' : '☐'}</span><div class="tw"><div class="t">${esc(i.title)}</div><div class="sub">${i.kind} · deleted ${fdate(i.d)}</div></div></button>`).join('')
+      : '<div class="empty">Nothing here. Deleted items show up here.</div>';
+  } else if (v === 'menu') {
+    h = `<div class="menu"><p>${esc(user.email)} (v21)</p>
+      <button data-a="editmode" class="tog ${editMode ? 'on' : ''}">✏️ Edit mode: ${editMode ? 'ON' : 'OFF'}</button><button data-a="awake" class="tog ${awake && 'wakeLock' in navigator ? 'on' : ''}">☀️ Keep screen on: ${'wakeLock' in navigator ? (awake ? 'ON' : 'OFF') : 'not supported here'}</button><button data-a="applock" class="tog ${lockOn ? 'on' : ''}">🔒 Lock when I come back: ${lockOn ? 'ON' : 'OFF'}</button><div class="fsz"><span>Text size</span>${['m', 'l', 'x'].map(k => `<button data-a="fs" data-id="${k}" class="${fsz === k ? 'on' : ''}" style="font-size:${{m:18, l:24, x:30}[k]}px">A</button>`).join('')}</div><button data-a="export">⬇️ ${T('backup')}</button>
+      <button data-a="cnimport">📥 Import ColorNote backup</button><button data-a="import">⬆️ ${T('restore')}</button>
+      <button data-a="trashopen">🗑️ Deleted items (${trashNotes.length + trashFolders.length})</button><button data-a="logout">🚪 ${T('signOut')}</button></div>`;
+  }
+  if (v === 'folders' && fmode) h = `<div class="hint rename">Tap a folder to rename it</div>` + h;
+  if (selOn) h = `<div class="hint delete">Tap to select what to delete. Then press Delete below.</div>` + h;
+  if (v === 'notes' && fmode === 'edit') h = '<div class="hint rename">Tap a note to edit it</div>' + h;
+  el.innerHTML = h;
+  lcur = q ? 0 : -1; markCur(null, true);
+  renderSelBar();
+}
+
+/* ---------- Not düzenleyici ---------- */
+function openNote(id, type, startEdit) {
+  prev = {...view};
+  if (id) {
+    const n = notes.find(x => x.id === id); if (!n) return;
+    ed = {id, created:n.created || n.updated || Date.now(), title:n.title || '', type:n.type || 'text', text:n.text || '', items:(n.items || []).map(i => ({...i})), folderId:n.folderId || '', isNew:false, editing:!!startEdit, dirty:false};
+  } else {
+    ed = {id: doc(col('notes')).id, created:Date.now(), title:'', type, text:'', items: type === 'list' ? [{t:'', d:false}] : [], folderId: (prev.n === 'folder' && prev.f !== 'none') ? prev.f : '', isNew:true, editing:true, dirty:false};
+  }
+  view = {n:'editor'}; fm = []; fi = -1; render();
+  if (id && q) { $('#fq').value = q; doFind(); }
+  if (startEdit) { const f = ed.type === 'list' ? document.querySelector('.iti') : $('#tx'); if (f) { f.focus({preventScroll:true}); if (f.setSelectionRange) f.setSelectionRange(0, 0); } }
+}
+function itemsHTML() {
+  const ro = ed.editing ? '' : ' readonly';
+  return ed.items.map((it, i) => `<div class="row"><input type="checkbox" class="cb" data-i="${i}" ${it.d ? 'checked' : ''}>
+    <input class="iti ${it.d ? 'done' : ''}" data-i="${i}" value="${esc(it.t)}" placeholder="${T('item')}"${ro}>
+    ${ed.editing ? `<button class="ib" data-a="deli" data-i="${i}">✕</button>` : ''}</div>`).join('');
+}
+function viewHTML() {
+  const txt = ed.text, len = fq.length; let out = '', last = 0;
+  fm.forEach((pos, k) => { out += esc(txt.slice(last, pos)) + `<mark class="${k === fi ? 'cur' : ''}">` + esc(txt.slice(pos, pos + len)) + '</mark>'; last = pos + len; });
+  return out + esc(txt.slice(last));
+}
+function scrollToEl(el, cont) {
+  const c = cont || document.querySelector('.ed'); if (!c || !el) return;
+  c.scrollTop += el.getBoundingClientRect().top - c.getBoundingClientRect().top - c.clientHeight / 3;
+  window.scrollTo(0, 0);
+}
+function scrollCur() { scrollToEl(document.querySelector('mark.cur')); }
+function editorView() {
+  app.className = 'v-ed';
+  fq = ''; fm = []; fi = -1;
+  const ro = ed.editing ? '' : ' readonly';
+  const opts = '<option value="">' + T('noFolder') + '</option>' + folders.map(f => `<option value="${f.id}" ${f.id === ed.folderId ? 'selected' : ''}>${esc((f.emoji || '📁') + ' ' + f.name)}</option>`).join('');
+  app.innerHTML = `<div class="ed">
+      <input class="ti" id="t" placeholder="${T('title')}" value="${esc(ed.title)}"${ro}>
+      ${ed.editing ? `<select id="fs">${opts}</select>` : ''}
+      ${ed.type === 'list' ? `<div id="items">${itemsHTML()}</div>${ed.editing ? `<button class="addi" data-a="addi">+ ${T('addItem')}</button>` : ''}`
+        : ed.editing ? `<textarea id="tx" placeholder="${T('writeNote')}">${esc(ed.text)}</textarea>` : `<div id="view" class="view">${viewHTML()}</div>`}
+    </div>
+    <div class="ctl last"><div class="fbar"><input class="sb" id="fq" type="search" placeholder="${T('findInNote')}"><span id="fc"></span><button class="ib" data-a="prevm">▲</button><button class="ib" data-a="nextm">▼</button></div>
+      <div class="acts"><button class="hb back" data-a="close">← ${T('back')}</button>${editMode || ed.editing ? `<button class="hb edit ${ed.editing ? 'on' : ''}" data-a="toggleedit">${ed.editing ? '✓ ' + T('done') : '✏️ ' + T('edit')}</button>` : ''}${editMode ? `<button class="hb del" data-a="deln">🗑️ ${T('delete')}</button>` : ''}</div></div>`;
+  if (ed.isNew && ed.editing) { const f = ed.type === 'list' ? $('.iti') : $('#tx'); if (f) f.focus(); }
+}
+function scheduleSave() { if (ed) ed.dirty = true; clearTimeout(saveT); saveT = setTimeout(saveNote, 500); }
+async function saveNote() {
+  clearTimeout(saveT); if (!ed || !ed.dirty) return;
+  const empty = !ed.title.trim() && !ed.text.trim() && !ed.items.some(i => i.t.trim());
+  if (empty && ed.isNew) return;
+  ed.isNew = false; ed.dirty = false;
+  const data = {title:ed.title, type:ed.type, text:ed.text, items:ed.items, folderId:ed.folderId || '', created:ed.created, updated:Date.now()};
+  try { await setDoc(doc(db, 'users', user.uid, 'notes', ed.id), data); } catch (e) { if (ed) ed.dirty = true; notify(T('saveFail') + e.message); }
+}
+function doFind() {
+  fq = $('#fq').value || ''; const s = fold(fq); fm = []; fi = -1;
+  if (s) {
+    if (ed.type === 'text') { const tx = fold(ed.text); let p = 0; while ((p = tx.indexOf(s, p)) > -1) { fm.push(p); p += s.length; } }
+    else ed.items.forEach((it, i) => { if (fold(it.t).includes(s)) fm.push(i); });
+  }
+  if (ed.type === 'list') document.querySelectorAll('.row').forEach((r, i) => r.classList.toggle('hit', fm.includes(i)));
+  if (ed.type === 'text' && !ed.editing) { if (fm.length) fi = 0; $('#view').innerHTML = viewHTML(); scrollCur(); }
+  $('#fc').textContent = s ? (fm.length ? (fi >= 0 ? (fi + 1) + '/' : '') + fm.length : '0') : '';
+}
+function step(d) {
+  if (!fm.length) return;
+  if (fi < 0) fi = d > 0 ? -1 : 0;
+  fi = (fi + d + fm.length) % fm.length; $('#fc').textContent = (fi + 1) + '/' + fm.length;
+  if (ed.type === 'list') { scrollToEl(document.querySelectorAll('.row')[fm[fi]]); return; }
+  if (!ed.editing) { $('#view').innerHTML = viewHTML(); scrollCur(); return; }
+  const ta = $('#tx'); ta.blur(); ta.focus(); ta.setSelectionRange(fm[fi], fm[fi] + fq.length);
+}
+async function closeNote() {
+  await saveNote(); ed = null; view = prev || {n:'notes'}; render();
+}
+
+/* ---------- Eylemler ---------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, id = el.dataset.id, i = +el.dataset.i;
+  if (a === 'login' || a === 'signup' || a === 'reset') return authDo(a);
+  if (a === 'tab') { view = {n:id}; q = ''; fmode = ''; selOn = false; sel.clear(); return render(); }
+  if (a === 'openf') { view = {n:'folder', f:id}; q = ''; selOn = false; sel.clear(); return render(); }
+  if (a === 'back') { view = {n:'folders'}; q = ''; selOn = false; sel.clear(); return render(); }
+  if (a === 'openn') return openNote(id);
+  if (a === 'close') return closeNote();
+  if (a === 'fab') {
+    if (view.n === 'folders') return newFolder();
+    const s = document.createElement('div'); s.className = 'sheet';
+    s.innerHTML = `<div><button data-a="newnote">📝 ${T('newNote')}</button><button data-a="newlist">☑️ ${T('newList')}</button><button data-a="sheetx">${T('cancel')}</button></div>`;
+    return document.body.appendChild(s);
+  }
+  if (a === 'sheetx') return document.querySelector('.sheet')?.remove();
+  if (a === 'newnote' || a === 'newlist') { document.querySelector('.sheet')?.remove(); return openNote(null, a === 'newlist' ? 'list' : 'text'); }
+  if (a === 'editf') return editFolder(view.f);
+  if (a === 'frename') return editFolder(id);
+  if (a === 'selstart') { selOn = !selOn; sel.clear(); fmode = ''; return render(); }
+  if (a === 'selcancel') { selOn = false; sel.clear(); return render(); }
+  if (a === 'seltoggle') { sel.has(id) ? sel.delete(id) : sel.add(id); el.classList.toggle('sel', sel.has(id)); const k = el.querySelector('.chk'); if (k) k.textContent = sel.has(id) ? '☑' : '☐'; return renderSelBar(); }
+  if (a === 'seldo') return deleteSelected();
+  if (a === 'cnimport') return cnPick();
+  if (a === 'editmode') { editMode = !editMode; fmode = ''; selOn = false; sel.clear(); return render(); }
+  if (a === 'awake') { awake = !awake; try { localStorage.setItem('awake', awake ? '1' : '0'); } catch (_) {} if (awake) keepAwake(); else releaseAwake(); return render(); }
+  if (a === 'applock') return toggleLock();
+  if (a === 'lockgo') return unlockTry(true);
+  if (a === 'lockout') { needUnlock = false; hideCover(); return signOut(auth); }
+  if (a === 'fs') { fsz = id; try { localStorage.setItem('fsz', fsz); } catch (_) {} document.documentElement.style.setProperty('--k', KS[fsz] || 1); return render(); }
+  if (a === 'nm_edit') { fmode = fmode === 'edit' ? '' : 'edit'; selOn = false; sel.clear(); return render(); }
+  if (a === 'openedit') return openNote(id, undefined, true);
+  if (a === 'trashopen') { view = {n:'trash'}; q = ''; selOn = true; sel.clear(); return render(); }
+  if (a === 'mback') { view = {n:'menu'}; selOn = false; sel.clear(); return render(); }
+  if (a === 'trestore') return trashAction('restore');
+  if (a === 'tforever') return trashAction('forever');
+  if (a === 'tempty') return trashAction('empty');
+  if (a === 'fm_rename') { fmode = fmode === 'rename' ? '' : 'rename'; selOn = false; sel.clear(); return render(); }
+  if (a === 'sort') {
+    const kind = sortKind(), sh = document.createElement('div'); sh.className = 'sheet';
+    sh.innerHTML = '<div>' + Object.keys(SORT_LABELS).map(k => `<button data-a="setsort" data-id="${k}">${sorts[kind] === k ? '✓ ' : ''}${SORT_LABELS[k]}</button>`).join('') + `<button data-a="sheetx">${T('cancel')}</button></div>`;
+    return document.body.appendChild(sh);
+  }
+  if (a === 'setsort') { sorts[sortKind()] = id; try { localStorage.setItem('sorts', JSON.stringify(sorts)); } catch (_) {} document.querySelector('.sheet')?.remove(); return render(); }
+  if (a === 'lprev') return listNav(-1);
+  if (a === 'lnext') return listNav(1);
+  if (a === 'deln') {
+    if ((await ask(T('confirmDelNote') + '\n\nYou can restore it from Menu → Deleted items.', {ok:'Delete', danger:true})).r !== 'ok') return;
+    clearTimeout(saveT);
+    if (!ed.isNew) { try { await setDoc(doc(db, 'users', user.uid, 'notes', ed.id), {deleted:Date.now()}, {merge:true}); } catch (_) {} }
+    ed = null; view = prev || {n:'notes'}; return render();
+  }
+  if (a === 'toggleedit') {
+    if (ed.editing) { await saveNote(); ed.editing = false; editorView(); }
+    else { ed.editing = true; editorView(); const f = ed.type === 'list' ? document.querySelector('.iti') : $('#tx'); if (f) { f.focus({preventScroll:true}); if (f.setSelectionRange) f.setSelectionRange(0, 0); const c = document.querySelector('.ed'); if (c) c.scrollTop = 0; window.scrollTo(0, 0); } }
+    return;
+  }
+  if (a === 'addi') { ed.items.push({t:'', d:false}); $('#items').innerHTML = itemsHTML(); const r = document.querySelectorAll('.iti'); r[r.length - 1].focus(); return scheduleSave(); }
+  if (a === 'deli') { ed.items.splice(i, 1); $('#items').innerHTML = itemsHTML(); doFind(); return scheduleSave(); }
+  if (a === 'nextm') return step(1);
+  if (a === 'prevm') return step(-1);
+  if (a === 'logout') return signOut(auth);
+  if (a === 'export') return exportJSON();
+  if (a === 'import') return importPick();
+});
+
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { q = t.value; return renderList(); }
+  if (!ed) return;
+  if (t.id === 't') ed.title = t.value;
+  else if (t.id === 'tx') ed.text = t.value;
+  else if (t.classList.contains('iti')) ed.items[+t.dataset.i].t = t.value;
+  else if (t.id === 'fq') return doFind();
+  else return;
+  scheduleSave();
+});
+app.addEventListener('change', e => {
+  const t = e.target;
+  if (!ed) return;
+  if (t.id === 'fs') { ed.folderId = t.value; scheduleSave(); }
+  else if (t.classList.contains('cb')) {
+    const i = +t.dataset.i; ed.items[i].d = t.checked;
+    t.nextElementSibling.classList.toggle('done', t.checked); scheduleSave();
+  }
+});
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && ed && ed.editing && e.target.classList.contains('iti')) {
+    e.preventDefault(); const i = +e.target.dataset.i;
+    ed.items.splice(i + 1, 0, {t:'', d:false}); $('#items').innerHTML = itemsHTML();
+    document.querySelectorAll('.iti')[i + 1].focus(); scheduleSave();
+  } else if (e.key === 'Enter' && e.target.id === 'fq') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Enter' && e.target.id === 'q') { e.preventDefault(); listNav(e.shiftKey ? -1 : 1); }
+});
+window.addEventListener('pagehide', () => { if (ed) saveNote(); });
+
+/* ---------- Klasörler ---------- */
+async function newFolder() {
+  const name = ((await askText(T('folderName'))) || '').trim(); if (!name) return;
+  const emoji = ((await askText(T('folderEmoji'), '📁')) || '📁').trim();
+  await setDoc(doc(col('folders')), {name, emoji, created:Date.now(), updated:Date.now()});
+}
+async function editFolder(id) {
+  const f = folders.find(x => x.id === id); if (!f) return;
+  const name = ((await askText(T('folderName'), f.name)) || '').trim(); if (!name) return;
+  const emoji = ((await askText(T('folderEmoji'), f.emoji || '📁')) || '📁').trim();
+  await setDoc(doc(db, 'users', user.uid, 'folders', f.id), {name, emoji, created:f.created || f.updated, updated:Date.now()});
+  render();
+}
+function ask(msg, o = {}) {
+  return new Promise(res => {
+    const w = document.createElement('div'); w.className = 'modal';
+    w.innerHTML = `<div class="dlg"><p>${esc(msg)}</p>${o.input !== undefined ? `<input class="dinp" value="${esc(o.input)}">` : ''}<div class="dbtns">${o.extra ? `<button data-r="extra">${esc(o.extra)}</button>` : ''}${o.cancel === false ? '' : `<button data-r="cancel">${esc(o.cancel || 'Cancel')}</button>`}<button data-r="ok" class="${o.danger ? 'dng' : 'pri'}">${esc(o.ok || 'OK')}</button></div></div>`;
+    const inp = w.querySelector('.dinp');
+    const done = r => { const v = inp ? inp.value : undefined; w.remove(); res({r, v}); };
+    w.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) done(b.dataset.r); else if (e.target === w && o.cancel !== false) done('cancel'); });
+    if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') done('ok'); });
+    document.body.appendChild(w); if (inp) { inp.focus(); inp.select(); }
+  });
+}
+const askText = async (msg, def) => { const r = await ask(msg, {input: def ?? ''}); return r.r === 'ok' ? r.v : null; };
+const notify = msg => ask(msg, {cancel:false});
+
+const selVisible = () => [...document.querySelectorAll('#list .card[data-a="seltoggle"]')].map(c => c.dataset.id).filter(id => sel.has(id));
+function renderSelBar() {
+  const el = $('#selbar'); if (!el) return;
+  const n = selOn ? selVisible().length : 0;
+  el.style.display = selOn ? 'flex' : 'none';
+  if (view.n === 'trash') {
+    el.innerHTML = `<button class="hb edit ${n ? 'on' : ''}" data-a="trestore" ${n ? '' : 'disabled'}>↩ Restore (${n})</button><span class="selcount">${n} selected</span><button class="hb del ${n ? 'on' : ''}" data-a="tforever" ${n ? '' : 'disabled'}>Delete forever</button>`;
+    return;
+  }
+  el.innerHTML = selOn ? `<button class="hb back" data-a="selcancel">Cancel</button><span class="selcount">${n} selected</span><button class="hb del ${n ? 'on' : ''}" data-a="seldo" ${n ? '' : 'disabled'}>🗑️ Delete (${n})</button>` : '';
+}
+async function trashAction(kind) {
+  const keys = kind === 'empty' ? [...trashFolders.map(f => 'f:' + f.id), ...trashNotes.map(n => 'n:' + n.id)] : selVisible();
+  if (!keys.length) return;
+  const nn = keys.filter(k => k[0] === 'n').length, nf = keys.length - nn;
+  const what = [nf && nf + ' folder' + (nf > 1 ? 's' : ''), nn && nn + ' note' + (nn > 1 ? 's' : '')].filter(Boolean).join(' and ');
+  const b = writeBatch(db), U = ['users', user.uid];
+  if (kind === 'restore') {
+    const fdone = new Set(keys.filter(k => k[0] === 'f').map(k => k.slice(2)));
+    fdone.forEach(id => b.update(doc(db, ...U, 'folders', id), {deleted:0}));
+    keys.filter(k => k[0] === 'n').forEach(k => {
+      const n = trashNotes.find(x => x.id === k.slice(2)); if (!n) return;
+      const upd = {deleted:0};
+      if (n.folderId && !folders.some(f => f.id === n.folderId)) {
+        if (trashFolders.some(f => f.id === n.folderId)) { if (!fdone.has(n.folderId)) { fdone.add(n.folderId); b.update(doc(db, ...U, 'folders', n.folderId), {deleted:0}); } }
+        else upd.folderId = '';
+      }
+      b.update(doc(db, ...U, 'notes', n.id), upd);
+    });
+  } else {
+    const msg = (kind === 'empty' ? 'Permanently delete everything in Deleted items (' : 'Permanently delete ') + what + (kind === 'empty' ? ')' : '') + '?\n\nThis cannot be undone.';
+    if ((await ask(msg, {ok:'Delete forever', danger:true})).r !== 'ok') return;
+    keys.forEach(k => b.delete(doc(db, ...U, k[0] === 'f' ? 'folders' : 'notes', k.slice(2))));
+  }
+  try { await b.commit(); } catch (e) { await notify(T('saveFail') + e.message); return; }
+  sel.clear(); render();
+}
+async function deleteSelected() {
+  const ids = selVisible(); if (!ids.length) return;
+  const b = writeBatch(db), plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  if (view.n === 'folder' || view.n === 'notes') {
+    const list = notes.filter(n => ids.includes(n.id)), titles = list.slice(0, 6).map(n => '• ' + ntitle(n)).join('\n') + (list.length > 6 ? '\n…' : '');
+    if ((await ask('Delete ' + plural(list.length, 'note') + '?\n\n' + titles + '\n\nYou can restore them from Menu → Deleted items.', {ok:'Delete', danger:true})).r !== 'ok') return;
+    list.forEach(n => b.update(doc(db, 'users', user.uid, 'notes', n.id), {deleted:Date.now()}));
+  } else {
+    const fl = folders.filter(f => ids.includes(f.id)), names = fl.slice(0, 6).map(f => '• ' + (f.emoji || '📁') + ' ' + f.name).join('\n') + (fl.length > 6 ? '\n…' : '');
+    if ((await ask('Delete ' + plural(fl.length, 'folder') + '?\n\n' + names + '\n\nYou can restore them from Menu → Deleted items.', {ok:'Delete', danger:true})).r !== 'ok') return;
+    const inside = notes.filter(n => ids.includes(n.folderId));
+    let delNotes = false;
+    if (inside.length) {
+      const r2 = await ask('These folders contain ' + plural(inside.length, 'note') + '.', {ok:'Delete notes too', danger:true, extra:'Keep notes', cancel:'Cancel'});
+      if (r2.r === 'cancel') return;
+      delNotes = r2.r === 'ok';
+    }
+    inside.forEach(n => { const ref = doc(db, 'users', user.uid, 'notes', n.id); delNotes ? b.update(ref, {deleted:Date.now()}) : b.update(ref, {folderId:''}); });
+    fl.forEach(f => b.update(doc(db, 'users', user.uid, 'folders', f.id), {deleted:Date.now()}));
+  }
+  try { await b.commit(); } catch (e) { await notify(T('saveFail') + e.message); return; }
+  selOn = false; sel.clear(); render();
+}
+
+/* ---------- Yedek ---------- */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({folders, notes}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'notlarim-yedek.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Keep awake + unlock on return ---------- */
+let awake = true, wl = null, lockOn = false, needUnlock = false, unlocking = false, hiddenAt = 0;
+try { awake = localStorage.getItem('awake') !== '0'; lockOn = !!localStorage.getItem('lockCred'); } catch (_) {}
+async function keepAwake() {
+  if (!awake || wl || !('wakeLock' in navigator) || document.hidden) return;
+  try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } catch (_) { wl = null; }
+}
+function releaseAwake() { try { if (wl) wl.release(); } catch (_) {} wl = null; }
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+function showCover() {
+  if (document.getElementById('cover')) return;
+  const c = document.createElement('div'); c.id = 'cover'; c.className = 'cover';
+  c.innerHTML = '<div class="cbox"><div class="clock">🔒</div><p>Locked</p><button class="hb back" data-a="lockgo">Unlock</button><p id="lockmsg"></p><button class="lnk" data-a="lockout">Sign out</button></div>';
+  document.body.appendChild(c);
+}
+const hideCover = () => { const c = document.getElementById('cover'); if (c) c.remove(); };
+async function unlockTry(manual) {
+  if (unlocking) return; unlocking = true;
+  try {
+    const id = unb64(localStorage.getItem('lockCred'));
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{type:'public-key', id, transports:['internal']}], userVerification:'required', timeout:60000}});
+    needUnlock = false; hideCover();
+  } catch (e) { const m = document.getElementById('lockmsg'); if (m && manual) m.textContent = 'Not unlocked. Try again.'; }
+  unlocking = false;
+}
+async function toggleLock() {
+  if (lockOn) { lockOn = false; needUnlock = false; try { localStorage.removeItem('lockCred'); } catch (_) {} return render(); }
+  if (!window.PublicKeyCredential || !navigator.credentials) return notify('This browser does not support unlocking with the phone lock.');
+  try {
+    const cred = await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:'Notes'},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)), name:(user && user.email) || 'user', displayName:'Notes'},
+      pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged'},
+      timeout:60000, attestation:'none'}});
+    localStorage.setItem('lockCred', b64(new Uint8Array(cred.rawId))); lockOn = true;
+  } catch (e) { await notify('Could not turn the lock on. ' + (e.name === 'NotAllowedError' ? 'It was cancelled, or this phone has no screen lock set.' : e.message)); }
+  render();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); if (lockOn) showCover(); return; }
+  keepAwake();
+  if (!lockOn) return;
+  if (!needUnlock && Date.now() - hiddenAt >= 5000) needUnlock = true;
+  if (needUnlock) unlockTry(false); else hideCover();
+});
+document.addEventListener('click', () => { if (awake && !wl) keepAwake(); });
+if (lockOn) { needUnlock = true; showCover(); unlockTry(false); }
+keepAwake();
+
+/* ---------- ColorNote import ---------- */
+// <pure>
+function md5(bytes) {
+  const K = new Uint32Array(64), S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+  const n = bytes.length, total = ((n + 8) >> 6 << 6) + 64, buf = new Uint8Array(total);
+  buf.set(bytes); buf[n] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, (n * 8) >>> 0, true); dv.setUint32(total - 4, Math.floor(n * 8 / 4294967296), true);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  for (let o = 0; o < total; o += 64) {
+    const M = new Uint32Array(16); for (let i = 0; i < 16; i++) M[i] = dv.getUint32(o + i * 4, true);
+    let A = a0, B = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = (B & C) | (~B & D); g = i; }
+      else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+      F = (F + A + K[i] + M[g]) >>> 0;
+      A = D; D = C; C = B;
+      B = (B + ((F << S[i]) | (F >>> (32 - S[i])))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  const out = new Uint8Array(16), ov = new DataView(out.buffer);
+  ov.setUint32(0, a0, true); ov.setUint32(4, b0, true); ov.setUint32(8, c0, true); ov.setUint32(12, d0, true);
+  return out;
+}
+const catBytes = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; };
+async function decryptBackup(buf, pw) {
+  const enc = new TextEncoder(), salt = enc.encode('ColorNote Fixed Salt'), p = enc.encode(pw);
+  const key = md5(catBytes(p, salt)), iv = md5(catBytes(key, p, salt));
+  const k = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC', iv}, k, buf.slice(28)));
+}
+function parseChunks(p) {
+  const dv = new DataView(p.buffer, p.byteOffset, p.byteLength), dec = new TextDecoder('utf-8', {fatal:true});
+  const tryAt = i => {
+    if (i + 5 > p.length) return null;
+    const l = dv.getUint32(i);
+    if (l < 2 || i + 4 + l > p.length || p[i + 4] !== 0x7b) return null;
+    try { return [JSON.parse(dec.decode(p.subarray(i + 4, i + 4 + l))), i + 4 + l]; } catch (_) { return null; }
+  };
+  let start = -1;
+  for (let s0 = 16; s0 < p.length - 8 && start < 0; s0++) {
+    let i = s0, n = 0;
+    while (n < 4) { const r = tryAt(i); if (!r) break; i = r[1]; n++; }
+    if (n === 4) start = s0;
+  }
+  if (start < 0) return [];
+  const out = []; let i = start;
+  for (;;) { const r = tryAt(i); if (!r) break; out.push(r[0]); i = r[1]; }
+  return out;
+}
+function splitEmoji(t) {
+  t = String(t).trim(); const cp = [...t];
+  if (cp.length > 1 && cp[0].codePointAt(0) >= 0x1F1E6 && cp[0].codePointAt(0) <= 0x1F1FF) return [cp[0] + cp[1], cp.slice(2).join('').trim() || t];
+  if (cp.length && cp[0].codePointAt(0) > 0x2000 && !/[\p{L}\p{N}]/u.test(cp[0])) {
+    let e = cp[0], r = cp.slice(1); if (r[0] === '\ufe0f') { e += r[0]; r = r.slice(1); }
+    return [e, r.join('').trim() || t];
+  }
+  return ['📁', t];
+}
+function convertColorNote(chunks) {
+  const m = new Map();
+  chunks.forEach(c => { if (!c || !c.uuid) return; const o = m.get(c.uuid); if (!o || c.modified_date >= o.modified_date) m.set(c.uuid, c); });
+  const all = [...m.values()], fmap = {}, folders = [], notes = [];
+  all.filter(c => c.type === 128).forEach(c => {
+    let fid; try { fid = JSON.parse(c.note).folder_id; } catch (_) { return; }
+    const [e, n] = splitEmoji(c.title || ''); fmap[fid] = 'f' + fid;
+    folders.push({id:'f' + fid, name:n, emoji:e, created:c.created_date || c.modified_date, updated:c.modified_date});
+  });
+  all.forEach(c => {
+    if (c.type === 128 || c.active_state !== 0 || c.space !== 0) return;
+    const n = {id:c.uuid, title:c.title || '', type:'text', text:c.note || '', items:[], folderId:fmap[c.folder_id] || '', created:c.created_date || c.modified_date, updated:c.modified_date};
+    if (c.type === 16) {
+      n.type = 'list'; n.text = '';
+      (c.note || '').split('\n').forEach(ln => {
+        if (ln.startsWith('[V] ')) n.items.push({t:ln.slice(4), d:true});
+        else if (ln.startsWith('[ ] ')) n.items.push({t:ln.slice(4), d:false});
+        else if (ln.trim()) n.items.push({t:ln, d:false});
+      });
+    }
+    notes.push(n);
+  });
+  return {folders, notes};
+}
+// </pure>
+function cnPick() {
+  const inp = document.createElement('input'); inp.type = 'file';
+  inp.onchange = () => cnImport(inp.files[0]); inp.click();
+}
+async function cnImport(f) {
+  if (!f) return;
+  const buf = new Uint8Array(await f.arrayBuffer());
+  if (buf.length < 64 || [0, 78, 0, 79, 0, 84, 0, 69].some((b, i) => buf[i] !== b)) return notify('This does not look like a ColorNote backup (.backup) file.');
+  const pw = await askText('ColorNote backup password:', '');
+  if (pw === null) return;
+  let chunks;
+  try { chunks = parseChunks(await decryptBackup(buf, pw)); } catch (e) { return notify('Could not decrypt the file. Wrong password?'); }
+  const data = convertColorNote(chunks);
+  if (!data.notes.length && !data.folders.length) return notify('Could not read any notes. Wrong password or unsupported file.');
+  await importFiles([new File([JSON.stringify(data)], 'colornote.json', {type:'application/json'})]);
+}
+
+/* ---------- Import ---------- */
+function importPick() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.multiple = true; inp.accept = '.json,.txt,.backup,text/plain,application/json';
+  inp.onchange = () => importFiles([...inp.files]);
+  inp.click();
+}
+async function importFiles(files) {
+  if (!files.length) return;
+  const fmap = {}; folders.forEach(f => fmap[f.name.toLowerCase()] = f.id);
+  const ops = []; let nNotes = 0, nFolders = 0, bad = [];
+  const folderByName = name => {
+    const k = String(name).trim().toLowerCase(); if (!k) return '';
+    if (!fmap[k]) { const id = doc(col('folders')).id; fmap[k] = id; ops.push([doc(db,'users',user.uid,'folders',id), {name:String(name).trim(), emoji:'📁', updated:Date.now()}]); nFolders++; }
+    return fmap[k];
+  };
+  const addNote = n => {
+    const id = n.id ? String(n.id) : doc(col('notes')).id;
+    let fid = n.folderId || '';
+    if (!fid && n.folder) fid = folderByName(n.folder);
+    const items = Array.isArray(n.items) ? n.items.map(i => ({t:String(i.t ?? ''), d:!!i.d})) : [];
+    const ref = doc(db,'users',user.uid,'notes',id), upd = Number(n.updated) || Date.now(), cr = Number(n.created) || upd;
+    if (trashNotes.some(x => x.id === id)) return;
+    const ex = notes.find(x => x.id === id);
+    if (ex && (ex.updated || 0) >= upd) { if (!ex.created) ops.push([ref, {created:cr}, true]); }
+    else ops.push([ref, {title:String(n.title || ''), type:n.type === 'list' ? 'list' : 'text', text:String(n.text ?? n.note ?? ''), items, folderId:fid, created:cr, updated:upd}]);
+    nNotes++;
+  };
+  for (const f of files) {
+    const txt = await f.text();
+    if (/\.json$/i.test(f.name)) {
+      try {
+        const d = JSON.parse(txt);
+        const nl = Array.isArray(d) ? d : (d.notes || []), fl = Array.isArray(d) ? [] : (d.folders || []);
+        fl.forEach(x => { const id = String(x.id), ref = doc(db,'users',user.uid,'folders',id), upd = Number(x.updated) || Date.now(), cr = Number(x.created) || upd; if (trashFolders.some(y => y.id === id)) return; const ex = folders.find(y => y.id === id); if (ex) { if (!ex.created) ops.push([ref, {created:cr}, true]); } else ops.push([ref, {name:String(x.name || 'Folder'), emoji:x.emoji || '📁', created:cr, updated:upd}]); fmap[String(x.name || '').toLowerCase()] = id; nFolders++; });
+        nl.forEach(addNote);
+      } catch (e) { bad.push(f.name); }
+    } else if (/\.txt$/i.test(f.name)) {
+      addNote({title:f.name.replace(/\.txt$/i, ''), text:txt});
+    } else bad.push(f.name);
+  }
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = writeBatch(db); ops.slice(i, i + 400).forEach(([r, d, m]) => m ? b.set(r, d, {merge:true}) : b.set(r, d));
+    try { await b.commit(); } catch (e) { notify(T('importFail') + e.message); return; }
+  }
+  notify(T('importDone').replace('{n}', nNotes).replace('{f}', nFolders) + (bad.length ? '\n' + T('importBad') + bad.join(', ') : ''));
+}
+</script>
+</body>
+</html>
